@@ -86,6 +86,13 @@ Open `http://localhost:5173` in your browser.
 | `POST` | `/api/events/{event_id}/add-seats` | `ADMIN` | Atomically increment `seats_available` (`200`) |
 | `GET` | `/api/bookings/me` | Bearer JWT | List authenticated user's bookings newest first (`200`) |
 | `POST` | `/api/bookings/{booking_id}/cancel` | Owner JWT | Atomically cancel upcoming booking & restore seats (`200`) |
+| `GET` | `/api/bookings/{booking_id}/pass` | Owner JWT | Generate HMAC-SHA256 signed QR pass & Google Maps link (`200`) |
+| `POST` | `/api/bookings/verify-pass` | `ADMIN` | Verify signed pass token & live booking status (`200`) |
+| `GET` | `/api/admin/analytics` | `ADMIN` | Live event, ticket, gross revenue & occupancy KPIs (`200`) |
+| `GET` | `/api/admin/events/{event_id}/attendees.csv` | `ADMIN` | Formula-injection-safe CSV attendee export (`200`) |
+| `POST` | `/api/assistant/chat` | Bearer JWT | **Tixie Concierge**: grounded live-DB Q&A & Human-in-the-Loop action cards (`200`) |
+
+> **Tixie Concierge**: Tixie runs deterministically behind `AssistantPort` (`TixieService`) with zero external API dependencies, grounding every answer in live database records, enforcing RBAC before admin queries, and requiring explicit user confirmation on `book_tickets` / `prefill_event` action cards (see [ADR-006](docs/ADR.md)).
 
 ---
 
@@ -110,22 +117,22 @@ All automated unit, integration, concurrency, component, lint, and build checks 
 ### Backend (`cd backend && pytest -v` & `ruff check .`)
 
 ```text
-======================== 59 passed, 1 warning in 5.11s ========================
+======================== 73 passed, 1 warning in 9.39s ========================
 All checks passed!
 ```
 
-- Covers domain validation, Argon2 + JWT RBAC, admin CRUD, upcoming sorting/search, `total_price` snapshot immutability, multi-threaded concurrent booking oversell prevention (`2` succeed / `3` conflict out of `5` workers), and multi-threaded concurrent single-cancellation safety (`1` succeeds / `4` conflict out of `5` workers).
+- Covers domain validation, Argon2 + JWT RBAC, admin CRUD, upcoming sorting/search, `total_price` snapshot immutability, multi-threaded concurrent booking oversell prevention (`2` succeed / `3` conflict out of `5` workers), multi-threaded concurrent single-cancellation safety (`1` succeeds / `4` conflict out of `5` workers), signed QR pass verification, analytics/CSV safety, and Tixie grounded concierge + RBAC.
 - Warning is `StarletteDeprecationWarning` from Starlette's `TestClient` using `httpx`.
 
 ### Frontend (`cd frontend && npm test`, `npm run lint`, `npm run build`)
 
 ```text
- Test Files  3 passed (3)
-      Tests  10 passed (10)
-   Duration  3.21s
+ Test Files  6 passed (6)
+      Tests  20 passed (20)
+   Duration  5.49s
 
-Found 3 warnings and 0 errors. (oxlint)
-✓ built in 877ms (tsc -b && vite build)
+Found 4 warnings and 0 errors. (oxlint)
+✓ built in 926ms (tsc -b && vite build)
 ```
 
 ---

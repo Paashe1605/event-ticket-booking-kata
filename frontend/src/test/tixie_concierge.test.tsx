@@ -56,7 +56,7 @@ describe('Slice 13: Tixie Grounded Concierge', () => {
     fireEvent.click(screen.getByRole('button', { name: /send/i }))
 
     await waitFor(() => expect(screen.getByText(/ready to book 2 ticket/i)).toBeInTheDocument())
-    expect(screen.getByText('CONF-2026')).toBeInTheDocument()
+    expect(screen.getAllByText('CONF-2026').length).toBeGreaterThanOrEqual(1)
 
     fireEvent.click(screen.getByRole('button', { name: /confirm booking/i }))
     await waitFor(() => expect(screen.getByText(/booking confirmed/i)).toBeInTheDocument())

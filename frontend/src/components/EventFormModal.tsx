@@ -11,6 +11,7 @@ import { DateTimePicker } from './DateTimePicker'
 
 interface EventFormModalProps {
   initialEvent: EventItem | null
+  initialDraft?: Partial<EventPayload> | null
   onClose: () => void
   onSaved: (saved: EventItem, isEdit: boolean) => void
 }
@@ -33,18 +34,20 @@ function toLocalInput(iso: string): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
 }
 
-export function EventFormModal({ initialEvent, onClose, onSaved }: EventFormModalProps) {
+export function EventFormModal({ initialEvent, initialDraft, onClose, onSaved }: EventFormModalProps) {
   const { token } = useAuth()
   const { t } = useI18n()
   const isEdit = Boolean(initialEvent)
 
-  const [eventCode, setEventCode] = useState(initialEvent?.event_code ?? '')
-  const [name, setName] = useState(initialEvent?.name ?? '')
-  const [venue, setVenue] = useState(initialEvent?.venue ?? '')
-  const [category, setCategory] = useState(initialEvent?.category ?? 'conference')
+  const [eventCode, setEventCode] = useState(initialEvent?.event_code ?? initialDraft?.event_code ?? '')
+  const [name, setName] = useState(initialEvent?.name ?? initialDraft?.name ?? '')
+  const [venue, setVenue] = useState(initialEvent?.venue ?? initialDraft?.venue ?? '')
+  const [category, setCategory] = useState(initialEvent?.category ?? initialDraft?.category ?? 'conference')
   const [eventDatetime, setEventDatetime] = useState(initialEvent ? toLocalInput(initialEvent.event_datetime) : '')
-  const [ticketPrice, setTicketPrice] = useState(initialEvent?.ticket_price ?? '0')
-  const [seatsAvailable, setSeatsAvailable] = useState(String(initialEvent?.seats_available ?? 50))
+  const [ticketPrice, setTicketPrice] = useState(String(initialEvent?.ticket_price ?? initialDraft?.ticket_price ?? '0'))
+  const [seatsAvailable, setSeatsAvailable] = useState(
+    String(initialEvent?.seats_available ?? initialDraft?.seats_available ?? 50),
+  )
   const [bannerUrl, setBannerUrl] = useState(initialEvent?.banner_url ?? '')
   const [logoUrl, setLogoUrl] = useState(initialEvent?.logo_url ?? '')
   const [submitting, setSubmitting] = useState(false)

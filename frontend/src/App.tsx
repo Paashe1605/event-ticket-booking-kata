@@ -2,15 +2,17 @@ import { useState } from 'react'
 
 import { AdminPanel } from './components/AdminPanel'
 import { AuthPanel } from './components/AuthPanel'
+import { EventFormModal } from './components/EventFormModal'
 import { EventsDashboard } from './components/EventsDashboard'
 import { LocaleSuggestionBanner } from './components/LocaleSuggestionBanner'
 import { MyBookingsPanel } from './components/MyBookingsPanel'
 import { Navbar } from './components/Navbar'
+import { TixieWidget } from './components/TixieWidget'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import { CurrencyProvider } from './context/CurrencyContext'
 import { I18nProvider, useI18n } from './context/I18nContext'
 import { ThemeProvider } from './context/ThemeContext'
-import type { User } from './types'
+import type { EventPayload, User } from './types'
 
 type WorkspaceTab = 'events' | 'bookings' | 'admin'
 
@@ -18,6 +20,8 @@ function AuthenticatedWorkspace({ user }: { user: User }) {
   const { t } = useI18n()
   const isAdmin = user.role === 'ADMIN'
   const [tab, setTab] = useState<WorkspaceTab>(isAdmin ? 'admin' : 'events')
+  const [refreshKey, setRefreshKey] = useState(0)
+  const [draftEvent, setDraftEvent] = useState<Partial<EventPayload> | null>(null)
 
   const tabs: { id: WorkspaceTab; label: string }[] = isAdmin
     ? [
@@ -56,9 +60,33 @@ function AuthenticatedWorkspace({ user }: { user: User }) {
         </nav>
       </div>
 
-      {tab === 'events' && <EventsDashboard />}
-      {tab === 'bookings' && <MyBookingsPanel />}
-      {tab === 'admin' && isAdmin && <AdminPanel />}
+      {tab === 'events' && <EventsDashboard key={`events-${refreshKey}`} />}
+      {tab === 'bookings' && <MyBookingsPanel key={`bookings-${refreshKey}`} />}
+      {tab === 'admin' && isAdmin && <AdminPanel key={`admin-${refreshKey}`} />}
+
+      <TixieWidget
+        userRole={user.role}
+        onBookingConfirmed={() => setRefreshKey((k) => k + 1)}
+        onPrefillEvent={(draft) => {
+          if (isAdmin) {
+            setTab('admin')
+            setDraftEvent(draft)
+          }
+        }}
+        onNavigate={(nextTab) => setTab(nextTab)}
+      />
+
+      {draftEvent && isAdmin && (
+        <EventFormModal
+          initialEvent={null}
+          initialDraft={draftEvent}
+          onClose={() => setDraftEvent(null)}
+          onSaved={() => {
+            setDraftEvent(null)
+            setRefreshKey((k) => k + 1)
+          }}
+        />
+      )}
     </main>
   )
 }

@@ -117,3 +117,19 @@ export interface AdminAnalytics {
   top_event_name?: string | null
   top_event_tickets: number
 }
+
+export type AssistantActionType = 'book_tickets' | 'prefill_event' | 'navigate'
+
+export interface AssistantAction {
+  type: AssistantActionType
+  label: string
+  payload: Record<string, unknown>
+}
+
+export interface AssistantReply {
+  message: string
+  detected_lang: string
+  suggestions: string[]
+  sources: string[]
+  action?: AssistantAction | null
+}
