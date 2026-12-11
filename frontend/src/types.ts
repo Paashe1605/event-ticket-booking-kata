@@ -49,3 +49,21 @@ export interface EventSearchParams {
   min_price?: string
   max_price?: string
 }
+
+export interface BookingWithEventItem extends BookingItem {
+  event_code: string
+  event_name: string
+  event_venue: string
+  event_category: string
+  event_datetime: string
+}
+
+export interface EventPayload {
+  event_code: string
+  name: string
+  venue: string
+  category: string
+  event_datetime: string
+  ticket_price: number
+  seats_available: number
+}

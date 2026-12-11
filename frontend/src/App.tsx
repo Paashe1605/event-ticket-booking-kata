@@ -1,7 +1,9 @@
 import { useState } from 'react'
 
+import { AdminPanel } from './components/AdminPanel'
 import { AuthPanel } from './components/AuthPanel'
 import { EventsDashboard } from './components/EventsDashboard'
+import { MyBookingsPanel } from './components/MyBookingsPanel'
 import { Navbar } from './components/Navbar'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import { I18nProvider, useI18n } from './context/I18nContext'
@@ -59,13 +61,9 @@ function AppShell() {
         </nav>
       </div>
 
-      {tab === 'events' ? (
-        <EventsDashboard />
-      ) : (
-        <div className="rounded-2xl border border-zinc-200 bg-white p-8 text-center text-sm text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
-          {t.placeholderSoon}
-        </div>
-      )}
+      {tab === 'events' && <EventsDashboard />}
+      {tab === 'bookings' && <MyBookingsPanel />}
+      {tab === 'admin' && user.role === 'ADMIN' && <AdminPanel />}
     </main>
   )
 }

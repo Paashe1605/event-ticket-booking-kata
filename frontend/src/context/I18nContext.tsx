@@ -1,9 +1,10 @@
 import { createContext, useContext, useState, type ReactNode } from 'react'
 
 import { EVENT_TRANSLATIONS, type EventTranslationDict } from '../i18n/eventTranslations'
+import { MANAGE_TRANSLATIONS, type ManageTranslationDict } from '../i18n/manageTranslations'
 import { TRANSLATIONS, type Lang, type TranslationDict } from '../i18n/translations'
 
-export type FullTranslationDict = TranslationDict & EventTranslationDict
+export type FullTranslationDict = TranslationDict & EventTranslationDict & ManageTranslationDict
 
 interface I18nContextValue {
   lang: Lang
@@ -29,6 +30,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   const t: FullTranslationDict = {
     ...TRANSLATIONS[lang],
     ...EVENT_TRANSLATIONS[lang],
+    ...MANAGE_TRANSLATIONS[lang],
   }
 
   return <I18nContext value={{ lang, setLang, t }}>{children}</I18nContext>
