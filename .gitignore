@@ -4,6 +4,8 @@ backend/__pycache__/
 **/__pycache__/
 *.pyc
 *.db
+*.db-wal
+*.db-shm
 *.sqlite3
 .pytest_cache/
 .coverage

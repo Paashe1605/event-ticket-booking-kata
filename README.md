@@ -47,7 +47,7 @@ python -m app.seed
 ```
 
 Default seeded Admin credentials (overridable via `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` in `.env`):
-- **Email**: `admin@eventhub.local`
+- **Email**: `admin@eventpass.com`
 - **Password**: `AdminPass123!`
 
 Start the FastAPI server:
@@ -110,7 +110,7 @@ All automated unit, integration, concurrency, component, lint, and build checks 
 ### Backend (`cd backend && pytest -v` & `ruff check .`)
 
 ```text
-======================== 58 passed, 1 warning in 5.83s ========================
+======================== 59 passed, 1 warning in 5.11s ========================
 All checks passed!
 ```
 

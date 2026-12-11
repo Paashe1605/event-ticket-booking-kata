@@ -10,7 +10,7 @@ class Settings(BaseSettings):
     jwt_secret_key: str = "dev-secret-key-change-in-production"
     jwt_expire_minutes: int = 60
     cors_origins: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
-    seed_admin_email: str = "admin@eventhub.local"
+    seed_admin_email: str = "admin@eventpass.com"
     seed_admin_password: str = "AdminPass123!"
     seed_admin_name: str = "System Admin"
 

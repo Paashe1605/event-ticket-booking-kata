@@ -129,8 +129,8 @@ def test_concurrent_cancellations_restore_seats_once(
 
 
 def test_seed_admin_is_idempotent(db_session: Session) -> None:
-    first = seed_admin(db_session, email="root@eventhub.local", password="ChangeMe123!")
-    second = seed_admin(db_session, email="root@eventhub.local", password="ChangeMe123!")
+    first = seed_admin(db_session, email="root@eventpass.com", password="ChangeMe123!")
+    second = seed_admin(db_session, email="root@eventpass.com", password="ChangeMe123!")
     assert first.role is UserRole.ADMIN
     assert second.id == first.id
 
