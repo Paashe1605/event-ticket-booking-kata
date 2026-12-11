@@ -25,7 +25,7 @@ def validate_optional_url(url: str | None, field_name: str) -> str | None:
         return None
     if len(cleaned) > 500:
         raise ValidationError(f"{field_name} must be 500 characters or fewer")
-    if not (cleaned.startswith("http://") or cleaned.startswith("https://")):
+    if not cleaned.startswith(("http://", "https://")):
         raise ValidationError(f"{field_name} must start with http:// or https://")
     return cleaned
 

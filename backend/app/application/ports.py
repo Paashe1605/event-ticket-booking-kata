@@ -2,7 +2,14 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Any, Protocol
 
-from app.domain.entities import Booking, BookingWithEvent, Event, EventSearchFilter, User, UserRole
+from app.domain.entities import (
+    Booking,
+    BookingWithEvent,
+    Event,
+    EventSearchFilter,
+    User,
+    UserRole,
+)
 from app.domain.pass_entities import AdminAnalytics, AttendeeRecord
 
 

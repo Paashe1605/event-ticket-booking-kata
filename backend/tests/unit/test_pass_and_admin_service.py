@@ -40,7 +40,7 @@ def test_event_media_urls_validated_and_trimmed() -> None:
 
 
 def test_pass_token_service_signs_and_rejects_tampered_tokens() -> None:
-    signer = PassTokenService("test-secret-key-123")
+    signer = PassTokenService("test-secret-key-at-least-32-bytes!")
     token = signer.sign_pass("bkg-12345678", "evt-1", "usr-1", 2)
 
     claims = signer.verify_pass_token(token)
@@ -60,7 +60,7 @@ def test_pass_service_builds_pass_and_blocks_cancelled() -> None:
     user_repo = type("UR", (), {"get_by_id": lambda _, uid: user if uid == user.id else None})()
     event_repo = type("ER", (), {"get_by_id": lambda _, eid: event if eid == event.id else None})()
     booking_repo = type("BR", (), {"get_by_id": lambda _, bid: bookings.get(bid)})()
-    svc = PassService(booking_repo, event_repo, user_repo, PassTokenService("sec"))  # type: ignore[arg-type]
+    svc = PassService(booking_repo, event_repo, user_repo, PassTokenService("test-secret-key-at-least-32-bytes!"))  # type: ignore[arg-type]
 
     ticket_pass = svc.get_booking_pass("usr-1", confirmed.id)
     assert ticket_pass.pass_code == "PASS-12345678"
