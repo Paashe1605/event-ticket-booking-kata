@@ -8,32 +8,25 @@ import { Navbar } from './components/Navbar'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import { I18nProvider, useI18n } from './context/I18nContext'
 import { ThemeProvider } from './context/ThemeContext'
+import type { User } from './types'
 
 type WorkspaceTab = 'events' | 'bookings' | 'admin'
 
-function AppShell() {
-  const { user, isLoading } = useAuth()
+function AuthenticatedWorkspace({ user }: { user: User }) {
   const { t } = useI18n()
-  const [tab, setTab] = useState<WorkspaceTab>('events')
+  const isAdmin = user.role === 'ADMIN'
+  const [tab, setTab] = useState<WorkspaceTab>(isAdmin ? 'admin' : 'events')
 
-  if (isLoading) {
-    return (
-      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-        <div className="h-48 animate-pulse rounded-2xl border border-zinc-200 bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900" />
-        <p className="mt-4 text-center font-mono text-xs text-zinc-500">{t.restoringSession}</p>
-      </div>
-    )
-  }
-
-  if (!user) {
-    return <AuthPanel />
-  }
-
-  const tabs: { id: WorkspaceTab; label: string }[] = [
-    { id: 'events', label: t.tabEvents },
-    { id: 'bookings', label: t.tabBookings },
-    ...(user.role === 'ADMIN' ? [{ id: 'admin' as const, label: t.tabAdmin }] : []),
-  ]
+  const tabs: { id: WorkspaceTab; label: string }[] = isAdmin
+    ? [
+        { id: 'admin', label: t.tabAdmin },
+        { id: 'events', label: t.tabEvents },
+        { id: 'bookings', label: t.tabBookings },
+      ]
+    : [
+        { id: 'events', label: t.tabEvents },
+        { id: 'bookings', label: t.tabBookings },
+      ]
 
   return (
     <main className="animate-fade-in mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6">
@@ -63,9 +56,25 @@ function AppShell() {
 
       {tab === 'events' && <EventsDashboard />}
       {tab === 'bookings' && <MyBookingsPanel />}
-      {tab === 'admin' && user.role === 'ADMIN' && <AdminPanel />}
+      {tab === 'admin' && isAdmin && <AdminPanel />}
     </main>
   )
+}
+
+function AppShell() {
+  const { user, isLoading } = useAuth()
+  const { t } = useI18n()
+
+  if (isLoading) {
+    return (
+      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+        <div className="h-48 animate-pulse rounded-2xl border border-zinc-200 bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900" />
+        <p className="mt-4 text-center font-mono text-xs text-zinc-500">{t.restoringSession}</p>
+      </div>
+    )
+  }
+
+  return user ? <AuthenticatedWorkspace key={user.id} user={user} /> : <AuthPanel />
 }
 
 export default function App() {
