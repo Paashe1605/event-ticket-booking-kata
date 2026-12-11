@@ -78,7 +78,7 @@ def test_list_upcoming_excludes_past_and_exact_now_and_sorts_ascending() -> None
 @pytest.mark.parametrize(
     "kwargs",
     [
-        {"min_price": Decimal("-1")},
+        {"min_price": Decimal(-1)},
         {"max_price": Decimal("-0.01")},
         {"min_price": Decimal(50), "max_price": Decimal(20)},
         {
