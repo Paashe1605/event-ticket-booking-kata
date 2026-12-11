@@ -17,17 +17,10 @@ const AuthContext = createContext<AuthContextValue | null>(null)
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState<string | null>(() => localStorage.getItem('token'))
   const [user, setUser] = useState<User | null>(null)
-  const [isLoading, setIsLoading] = useState<boolean>(() => Boolean(localStorage.getItem('token')))
+  const isLoading = Boolean(token && !user)
 
   useEffect(() => {
-    if (!token) {
-      setIsLoading(false)
-      return
-    }
-    if (user) {
-      setIsLoading(false)
-      return
-    }
+    if (!token || user) return
     let active = true
     authApi
       .me(token)
@@ -40,9 +33,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setToken(null)
           setUser(null)
         }
-      })
-      .finally(() => {
-        if (active) setIsLoading(false)
       })
     return () => {
       active = false
