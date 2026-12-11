@@ -39,3 +39,13 @@ export interface BookingItem {
   event_category?: string
   event_datetime?: string
 }
+
+export interface EventSearchParams {
+  name?: string
+  venue?: string
+  category?: string
+  date_from?: string
+  date_to?: string
+  min_price?: string
+  max_price?: string
+}

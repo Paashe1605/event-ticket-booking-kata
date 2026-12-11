@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import App from '../App'
@@ -130,11 +130,12 @@ describe('Events Dashboard & Booking Flow', () => {
     await waitFor(() => expect(screen.getByText('React Architecture Summit')).toBeInTheDocument())
 
     fireEvent.click(screen.getByRole('button', { name: /^book$/i }))
-    expect(screen.getByRole('dialog')).toBeInTheDocument()
-    expect(screen.getByText('$49.90')).toBeInTheDocument()
+    const dialog = screen.getByRole('dialog')
+    expect(dialog).toBeInTheDocument()
+    expect(within(dialog).getAllByText('$49.90').length).toBeGreaterThanOrEqual(1)
 
-    fireEvent.click(screen.getByRole('button', { name: /increase quantity/i }))
-    expect(screen.getByText('$99.80')).toBeInTheDocument()
+    fireEvent.click(within(dialog).getByRole('button', { name: /increase quantity/i }))
+    expect(within(dialog).getByText('$99.80')).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: /confirm booking/i }))
 

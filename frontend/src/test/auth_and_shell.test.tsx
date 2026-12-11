@@ -36,13 +36,16 @@ describe('Auth & Shell Foundation', () => {
   })
 
   it('logs in, persists token, shows user shell + role badge, and logs out', async () => {
-    const fetchMock = vi.fn().mockResolvedValueOnce(
-      mockJsonResponse(200, {
-        access_token: 'jwt-abc',
-        token_type: 'bearer',
-        user: { id: 'u1', name: 'Alice', email: 'alice@example.com', role: 'ADMIN', created_at: '2026-12-11T00:00:00Z' },
-      }),
-    )
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        mockJsonResponse(200, {
+          access_token: 'jwt-abc',
+          token_type: 'bearer',
+          user: { id: 'u1', name: 'Alice', email: 'alice@example.com', role: 'ADMIN', created_at: '2026-12-11T00:00:00Z' },
+        }),
+      )
+      .mockResolvedValueOnce(mockJsonResponse(200, []))
     vi.stubGlobal('fetch', fetchMock)
     render(<App />)
 

@@ -1,11 +1,14 @@
 import { createContext, useContext, useState, type ReactNode } from 'react'
 
+import { EVENT_TRANSLATIONS, type EventTranslationDict } from '../i18n/eventTranslations'
 import { TRANSLATIONS, type Lang, type TranslationDict } from '../i18n/translations'
+
+export type FullTranslationDict = TranslationDict & EventTranslationDict
 
 interface I18nContextValue {
   lang: Lang
   setLang: (next: Lang) => void
-  t: TranslationDict
+  t: FullTranslationDict
 }
 
 const I18nContext = createContext<I18nContextValue | null>(null)
@@ -23,11 +26,12 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     localStorage.setItem('lang', next)
   }
 
-  return (
-    <I18nContext value={{ lang, setLang, t: TRANSLATIONS[lang] }}>
-      {children}
-    </I18nContext>
-  )
+  const t: FullTranslationDict = {
+    ...TRANSLATIONS[lang],
+    ...EVENT_TRANSLATIONS[lang],
+  }
+
+  return <I18nContext value={{ lang, setLang, t }}>{children}</I18nContext>
 }
 
 export function useI18n(): I18nContextValue {
