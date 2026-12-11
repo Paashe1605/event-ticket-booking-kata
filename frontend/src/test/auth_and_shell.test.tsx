@@ -46,6 +46,10 @@ describe('Auth & Shell Foundation', () => {
         }),
       )
       .mockResolvedValueOnce(mockJsonResponse(200, []))
+      .mockResolvedValueOnce(mockJsonResponse(200, {
+        total_events: 0, upcoming_events: 0, total_bookings: 0, confirmed_tickets_sold: 0,
+        gross_revenue: '0.00', total_seats_remaining: 0, occupancy_rate: 0, top_event_tickets: 0,
+      }))
     vi.stubGlobal('fetch', fetchMock)
     render(<App />)
 

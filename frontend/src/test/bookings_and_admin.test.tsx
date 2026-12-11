@@ -91,6 +91,10 @@ describe('My Bookings & Admin Console', () => {
       .fn()
       .mockResolvedValueOnce(mockJsonResponse(200, ADMIN_ACCOUNT))
       .mockResolvedValueOnce(mockJsonResponse(200, []))
+      .mockResolvedValueOnce(mockJsonResponse(200, {
+        total_events: 0, upcoming_events: 0, total_bookings: 0, confirmed_tickets_sold: 0,
+        gross_revenue: '0.00', total_seats_remaining: 0, occupancy_rate: 0, top_event_tickets: 0,
+      }))
       .mockResolvedValueOnce(mockJsonResponse(409, { detail: 'Event code already exists' }))
       .mockResolvedValueOnce(mockJsonResponse(201, SAMPLE_EVENT))
     vi.stubGlobal('fetch', fetchMock)
@@ -129,14 +133,22 @@ describe('My Bookings & Admin Console', () => {
 
   it('supports Admin edit, add seats, and delete with 409 conflict handling', async () => {
     localStorage.setItem('token', 'jwt-admin')
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValueOnce(mockJsonResponse(200, ADMIN_ACCOUNT))
-      .mockResolvedValueOnce(mockJsonResponse(200, [SAMPLE_EVENT]))
-      .mockResolvedValueOnce(mockJsonResponse(200, { ...SAMPLE_EVENT, name: 'PyConf Pro' }))
-      .mockResolvedValueOnce(mockJsonResponse(200, { ...SAMPLE_EVENT, name: 'PyConf Pro', seats_available: 120 }))
-      .mockResolvedValueOnce(mockJsonResponse(409, { detail: 'Cannot delete an event with existing bookings' }))
-      .mockResolvedValueOnce(mockJsonResponse(204, null))
+    const analyticsPayload = {
+      total_events: 1, upcoming_events: 1, total_bookings: 0, confirmed_tickets_sold: 0,
+      gross_revenue: '0.00', total_seats_remaining: 100, occupancy_rate: 0, top_event_tickets: 0,
+    }
+    const queue = [
+      mockJsonResponse(200, ADMIN_ACCOUNT),
+      mockJsonResponse(200, [SAMPLE_EVENT]),
+      mockJsonResponse(200, { ...SAMPLE_EVENT, name: 'PyConf Pro' }),
+      mockJsonResponse(200, { ...SAMPLE_EVENT, name: 'PyConf Pro', seats_available: 120 }),
+      mockJsonResponse(409, { detail: 'Cannot delete an event with existing bookings' }),
+      mockJsonResponse(204, null),
+    ]
+    const fetchMock = vi.fn((url: string) => {
+      if (url.includes('/api/admin/analytics')) return Promise.resolve(mockJsonResponse(200, analyticsPayload))
+      return Promise.resolve(queue.shift()!)
+    })
     vi.stubGlobal('fetch', fetchMock)
 
     render(<App />)

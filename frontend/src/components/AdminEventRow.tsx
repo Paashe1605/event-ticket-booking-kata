@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Pencil, Plus, Trash2 } from 'lucide-react'
+import { Download, Pencil, Plus, Trash2 } from 'lucide-react'
 
 import { useI18n } from '../context/I18nContext'
 import type { EventItem } from '../types'
@@ -9,9 +9,16 @@ interface AdminEventRowProps {
   onEdit: (event: EventItem) => void
   onAddSeats: (eventId: string, seats: number) => Promise<void>
   onDelete: (eventId: string) => Promise<void>
+  onExportCsv: (event: EventItem) => Promise<void>
 }
 
-export function AdminEventRow({ event, onEdit, onAddSeats, onDelete }: AdminEventRowProps) {
+export function AdminEventRow({
+  event,
+  onEdit,
+  onAddSeats,
+  onDelete,
+  onExportCsv,
+}: AdminEventRowProps) {
   const { t } = useI18n()
   const [seatsInput, setSeatsInput] = useState('10')
   const [confirmDelete, setConfirmDelete] = useState(false)
@@ -75,6 +82,11 @@ export function AdminEventRow({ event, onEdit, onAddSeats, onDelete }: AdminEven
             <span>{t.addSeatsBtn}</span>
           </button>
         </form>
+
+        <button type="button" onClick={() => void onExportCsv(event)} className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 px-2.5 py-1.5 text-xs font-semibold hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">
+          <Download className="h-3.5 w-3.5" />
+          <span>CSV</span>
+        </button>
 
         <button type="button" onClick={() => onEdit(event)} className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 px-2.5 py-1.5 text-xs font-semibold hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">
           <Pencil className="h-3.5 w-3.5" />

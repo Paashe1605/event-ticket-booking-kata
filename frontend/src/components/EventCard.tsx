@@ -1,7 +1,8 @@
-import { Calendar, MapPin, Ticket } from 'lucide-react'
+import { Calendar, ExternalLink, MapPin, Ticket } from 'lucide-react'
 
 import { useI18n } from '../context/I18nContext'
 import type { EventItem } from '../types'
+import { EventMediaBanner } from './EventMediaBanner'
 
 interface EventCardProps {
   event: EventItem
@@ -14,6 +15,7 @@ export function EventCard({ event, nowMs, onBook }: EventCardProps) {
   const isStarted = new Date(event.event_datetime).getTime() <= nowMs
   const isSoldOut = event.seats_available === 0
   const isDisabled = isStarted || isSoldOut
+  const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(event.venue)}`
 
   const formattedDate = new Date(event.event_datetime).toLocaleString(undefined, {
     month: 'short',
@@ -49,30 +51,47 @@ export function EventCard({ event, nowMs, onBook }: EventCardProps) {
   const buttonLabel = isStarted ? t.eventStarted : isSoldOut ? t.statusSoldOut : t.bookBtn
 
   return (
-    <article className="flex flex-col justify-between rounded-2xl border border-zinc-200 bg-white transition-transform duration-150 hover:-translate-y-0.5 dark:border-zinc-800 dark:bg-zinc-900">
-      <div className="p-5">
-        <div className="flex items-center justify-between gap-2">
-          <span className="rounded-md border border-zinc-200 bg-zinc-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
-            {event.event_code}
-          </span>
-          <span className="rounded-md border border-zinc-200 px-2 py-0.5 text-[11px] font-medium capitalize text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
-            {event.category}
-          </span>
-        </div>
-
-        <h3 className="mt-3 text-base font-bold tracking-tight text-zinc-950 dark:text-zinc-50">
-          {event.name}
-        </h3>
-
-        <div className="mt-3 space-y-1.5 text-xs text-zinc-600 dark:text-zinc-400">
-          <p className="flex items-center gap-1.5">
-            <MapPin className="h-3.5 w-3.5 shrink-0" />
-            <span>{event.venue}</span>
-          </p>
-          <p className="flex items-center gap-1.5">
-            <Calendar className="h-3.5 w-3.5 shrink-0" />
-            <span>{formattedDate}</span>
-          </p>
+    <article className="flex flex-col justify-between overflow-hidden rounded-2xl border border-zinc-200 bg-white transition-transform duration-150 hover:-translate-y-0.5 dark:border-zinc-800 dark:bg-zinc-900">
+      <div>
+        <EventMediaBanner
+          category={event.category}
+          eventName={event.name}
+          bannerUrl={event.banner_url}
+          logoUrl={event.logo_url}
+        />
+        <div className="p-5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="rounded-md border border-zinc-200 bg-zinc-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+              {event.event_code}
+            </span>
+            <span className="rounded-md border border-zinc-200 px-2 py-0.5 text-[11px] font-medium capitalize text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
+              {event.category}
+            </span>
+          </div>
+          <h3 className="mt-3 text-base font-bold tracking-tight text-zinc-950 dark:text-zinc-50">
+            {event.name}
+          </h3>
+          <div className="mt-3 space-y-1.5 text-xs text-zinc-600 dark:text-zinc-400">
+            <div className="flex items-center justify-between gap-2">
+              <p className="flex items-center gap-1.5">
+                <MapPin className="h-3.5 w-3.5 shrink-0" />
+                <span>{event.venue}</span>
+              </p>
+              <a
+                href={mapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-emerald-600 hover:underline dark:text-emerald-400"
+              >
+                <span>Maps</span>
+                <ExternalLink className="h-3 w-3" />
+              </a>
+            </div>
+            <p className="flex items-center gap-1.5">
+              <Calendar className="h-3.5 w-3.5 shrink-0" />
+              <span>{formattedDate}</span>
+            </p>
+          </div>
         </div>
       </div>
 
