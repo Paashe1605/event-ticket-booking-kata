@@ -10,14 +10,12 @@ interface EventSearchBarProps {
 }
 
 const EMPTY_FILTERS: EventSearchParams = {
-  name: '',
-  venue: '',
-  category: '',
-  min_price: '',
-  max_price: '',
-  date_from: '',
-  date_to: '',
+  name: '', venue: '', category: '', min_price: '', max_price: '', date_from: '', date_to: '',
 }
+
+const INPUT_CLS =
+  'mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs text-zinc-950 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-50'
+const LABEL_CLS = 'block text-[11px] font-semibold text-zinc-600 dark:text-zinc-400'
 
 export function EventSearchBar({ onSearch, onReset }: EventSearchBarProps) {
   const { t } = useI18n()
@@ -37,8 +35,12 @@ export function EventSearchBar({ onSearch, onReset }: EventSearchBarProps) {
     onReset()
   }
 
-  const inputCls =
-    'mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs text-zinc-950 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-50'
+  const rangeFields: { key: keyof EventSearchParams; label: string; type: string }[] = [
+    { key: 'min_price', label: t.filterMinPrice, type: 'number' },
+    { key: 'max_price', label: t.filterMaxPrice, type: 'number' },
+    { key: 'date_from', label: t.filterDateFrom, type: 'datetime-local' },
+    { key: 'date_to', label: t.filterDateTo, type: 'datetime-local' },
+  ]
 
   return (
     <form
@@ -47,39 +49,16 @@ export function EventSearchBar({ onSearch, onReset }: EventSearchBarProps) {
     >
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div>
-          <label htmlFor="filter-name" className="block text-[11px] font-semibold text-zinc-600 dark:text-zinc-400">
-            {t.filterName}
-          </label>
-          <input
-            id="filter-name"
-            type="text"
-            value={filters.name ?? ''}
-            onChange={(e) => updateField('name', e.target.value)}
-            className={inputCls}
-          />
+          <label htmlFor="filter-name" className={LABEL_CLS}>{t.filterName}</label>
+          <input id="filter-name" type="text" value={filters.name ?? ''} onChange={(e) => updateField('name', e.target.value)} className={INPUT_CLS} />
         </div>
         <div>
-          <label htmlFor="filter-venue" className="block text-[11px] font-semibold text-zinc-600 dark:text-zinc-400">
-            {t.filterVenue}
-          </label>
-          <input
-            id="filter-venue"
-            type="text"
-            value={filters.venue ?? ''}
-            onChange={(e) => updateField('venue', e.target.value)}
-            className={inputCls}
-          />
+          <label htmlFor="filter-venue" className={LABEL_CLS}>{t.filterVenue}</label>
+          <input id="filter-venue" type="text" value={filters.venue ?? ''} onChange={(e) => updateField('venue', e.target.value)} className={INPUT_CLS} />
         </div>
         <div>
-          <label htmlFor="filter-category" className="block text-[11px] font-semibold text-zinc-600 dark:text-zinc-400">
-            {t.filterCategory}
-          </label>
-          <select
-            id="filter-category"
-            value={filters.category ?? ''}
-            onChange={(e) => updateField('category', e.target.value)}
-            className={inputCls}
-          >
+          <label htmlFor="filter-category" className={LABEL_CLS}>{t.filterCategory}</label>
+          <select id="filter-category" value={filters.category ?? ''} onChange={(e) => updateField('category', e.target.value)} className={INPUT_CLS}>
             <option value="">{t.categoryAll}</option>
             <option value="concert">{t.catConcert}</option>
             <option value="conference">{t.catConference}</option>
@@ -88,28 +67,15 @@ export function EventSearchBar({ onSearch, onReset }: EventSearchBarProps) {
           </select>
         </div>
         <div className="flex items-end gap-2">
-          <button
-            type="submit"
-            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-semibold text-white transition-all hover:bg-emerald-500 active:scale-[0.98]"
-          >
+          <button type="submit" className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-semibold text-white transition-all hover:bg-emerald-500 active:scale-[0.98]">
             <Search className="h-3.5 w-3.5" />
             <span>{t.searchBtn}</span>
           </button>
-          <button
-            type="button"
-            onClick={handleReset}
-            className="inline-flex items-center justify-center gap-1 rounded-xl border border-zinc-200 px-3 py-2 text-xs font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
-          >
+          <button type="button" onClick={handleReset} className="inline-flex items-center justify-center gap-1 rounded-xl border border-zinc-200 px-3 py-2 text-xs font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800">
             <RotateCcw className="h-3.5 w-3.5" />
             <span>{t.resetBtn}</span>
           </button>
-          <button
-            type="button"
-            aria-expanded={showAdvanced}
-            aria-label={t.toggleFilters}
-            onClick={() => setShowAdvanced((v) => !v)}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-zinc-200 text-zinc-600 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-800"
-          >
+          <button type="button" aria-expanded={showAdvanced} aria-label={t.toggleFilters} onClick={() => setShowAdvanced((v) => !v)} className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-zinc-200 text-zinc-600 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-800">
             <SlidersHorizontal className="h-3.5 w-3.5" />
           </button>
         </div>
@@ -117,58 +83,20 @@ export function EventSearchBar({ onSearch, onReset }: EventSearchBarProps) {
 
       {showAdvanced && (
         <div className="mt-3 grid gap-3 border-t border-zinc-200 pt-3 sm:grid-cols-2 lg:grid-cols-4 dark:border-zinc-800">
-          <div>
-            <label htmlFor="filter-min-price" className="block text-[11px] font-semibold text-zinc-600 dark:text-zinc-400">
-              {t.filterMinPrice}
-            </label>
-            <input
-              id="filter-min-price"
-              type="number"
-              min="0"
-              step="0.01"
-              value={filters.min_price ?? ''}
-              onChange={(e) => updateField('min_price', e.target.value)}
-              className={inputCls}
-            />
-          </div>
-          <div>
-            <label htmlFor="filter-max-price" className="block text-[11px] font-semibold text-zinc-600 dark:text-zinc-400">
-              {t.filterMaxPrice}
-            </label>
-            <input
-              id="filter-max-price"
-              type="number"
-              min="0"
-              step="0.01"
-              value={filters.max_price ?? ''}
-              onChange={(e) => updateField('max_price', e.target.value)}
-              className={inputCls}
-            />
-          </div>
-          <div>
-            <label htmlFor="filter-date-from" className="block text-[11px] font-semibold text-zinc-600 dark:text-zinc-400">
-              {t.filterDateFrom}
-            </label>
-            <input
-              id="filter-date-from"
-              type="datetime-local"
-              value={filters.date_from ?? ''}
-              onChange={(e) => updateField('date_from', e.target.value)}
-              className={inputCls}
-            />
-          </div>
-          <div>
-            <label htmlFor="filter-date-to" className="block text-[11px] font-semibold text-zinc-600 dark:text-zinc-400">
-              {t.filterDateTo}
-            </label>
-            <input
-              id="filter-date-to"
-              type="datetime-local"
-              value={filters.date_to ?? ''}
-              onChange={(e) => updateField('date_to', e.target.value)}
-              className={inputCls}
-            />
-          </div>
+          {rangeFields.map(({ key, label, type }) => (
+            <div key={key}>
+              <label htmlFor={`filter-${key}`} className={LABEL_CLS}>{label}</label>
+              <input
+                id={`filter-${key}`}
+                type={type}
+                min={type === 'number' ? '0' : undefined}
+                step={type === 'number' ? '0.01' : undefined}
+                value={filters[key] ?? ''}
+                onChange={(e) => updateField(key, e.target.value)}
+                className={INPUT_CLS}
+              />
+            </div>
+          ))}
         </div>
       )}
     </form>

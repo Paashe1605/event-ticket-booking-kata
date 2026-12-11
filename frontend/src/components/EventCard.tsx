@@ -5,12 +5,13 @@ import type { EventItem } from '../types'
 
 interface EventCardProps {
   event: EventItem
+  nowMs: number
   onBook: (event: EventItem) => void
 }
 
-export function EventCard({ event, onBook }: EventCardProps) {
+export function EventCard({ event, nowMs, onBook }: EventCardProps) {
   const { t } = useI18n()
-  const isStarted = new Date(event.event_datetime).getTime() <= Date.now()
+  const isStarted = new Date(event.event_datetime).getTime() <= nowMs
   const isSoldOut = event.seats_available === 0
   const isDisabled = isStarted || isSoldOut
 
