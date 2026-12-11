@@ -1,0 +1,162 @@
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+
+import App from '../App'
+import type { BookingWithEventItem, EventItem } from '../types'
+
+function mockJsonResponse(status: number, body: unknown): Response {
+  return new Response(body === null ? null : JSON.stringify(body), {
+    status,
+    headers: body === null ? {} : { 'Content-Type': 'application/json' },
+  })
+}
+
+const FUTURE_ISO = new Date(Date.now() + 7 * 86400 * 1000).toISOString()
+const PAST_ISO = new Date(Date.now() - 3600 * 1000).toISOString()
+
+const USER_ACCOUNT = {
+  id: 'u-1', name: 'Alice', email: 'alice@example.com', role: 'USER', created_at: PAST_ISO,
+}
+const ADMIN_ACCOUNT = {
+  id: 'a-1', name: 'Root', email: 'admin@example.com', role: 'ADMIN', created_at: PAST_ISO,
+}
+
+const SAMPLE_BOOKINGS: BookingWithEventItem[] = [
+  {
+    id: 'b-upcoming', user_id: 'u-1', event_id: 'e-1', tickets: 2, total_price: '90.00',
+    booked_at: PAST_ISO, status: 'confirmed', event_code: 'UP-01', event_name: 'Future Conf',
+    event_venue: 'Hall A', event_category: 'conference', event_datetime: FUTURE_ISO,
+  },
+  {
+    id: 'b-past', user_id: 'u-1', event_id: 'e-2', tickets: 1, total_price: '40.00',
+    booked_at: PAST_ISO, status: 'confirmed', event_code: 'PAST-01', event_name: 'Past Show',
+    event_venue: 'Hall B', event_category: 'concert', event_datetime: PAST_ISO,
+  },
+  {
+    id: 'b-cancelled', user_id: 'u-1', event_id: 'e-3', tickets: 1, total_price: '30.00',
+    booked_at: PAST_ISO, status: 'cancelled', event_code: 'CANC-01', event_name: 'Old Expo',
+    event_venue: 'Hall C', event_category: 'sports', event_datetime: FUTURE_ISO,
+  },
+]
+
+const SAMPLE_EVENT: EventItem = {
+  id: 'e-1', event_code: 'CONF-01', name: 'PyConf', venue: 'Grand Arena',
+  category: 'conference', event_datetime: FUTURE_ISO, ticket_price: '50.00', seats_available: 100,
+}
+
+afterEach(() => {
+  cleanup()
+  localStorage.clear()
+  vi.unstubAllGlobals()
+})
+
+describe('My Bookings & Admin Console', () => {
+  it('shows cancel only for confirmed upcoming bookings and updates status on confirm', async () => {
+    localStorage.setItem('token', 'jwt-user')
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(mockJsonResponse(200, USER_ACCOUNT))
+      .mockResolvedValueOnce(mockJsonResponse(200, []))
+      .mockResolvedValueOnce(mockJsonResponse(200, SAMPLE_BOOKINGS))
+      .mockResolvedValueOnce(mockJsonResponse(200, { ...SAMPLE_BOOKINGS[0], status: 'cancelled' }))
+    vi.stubGlobal('fetch', fetchMock)
+
+    render(<App />)
+    await waitFor(() => expect(screen.getByRole('tab', { name: /my bookings/i })).toBeInTheDocument())
+    expect(screen.queryByRole('tab', { name: /^admin$/i })).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('tab', { name: /my bookings/i }))
+    await waitFor(() => expect(screen.getByText('Future Conf')).toBeInTheDocument())
+    expect(screen.getByText('Past Show')).toBeInTheDocument()
+    expect(screen.getByText('Old Expo')).toBeInTheDocument()
+
+    const cancelButtons = screen.getAllByRole('button', { name: /cancel booking/i })
+    expect(cancelButtons).toHaveLength(1)
+
+    fireEvent.click(cancelButtons[0])
+    fireEvent.click(screen.getByRole('button', { name: /confirm cancel/i }))
+
+    await waitFor(() =>
+      expect(fetchMock).toHaveBeenLastCalledWith(
+        expect.stringContaining('/api/bookings/b-upcoming/cancel'),
+        expect.objectContaining({ method: 'POST' }),
+      ),
+    )
+    expect(screen.queryByRole('button', { name: /cancel booking/i })).not.toBeInTheDocument()
+  })
+
+  it('allows ADMIN to create event and displays 409 duplicate event_code error inline', async () => {
+    localStorage.setItem('token', 'jwt-admin')
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(mockJsonResponse(200, ADMIN_ACCOUNT))
+      .mockResolvedValueOnce(mockJsonResponse(200, []))
+      .mockResolvedValueOnce(mockJsonResponse(200, []))
+      .mockResolvedValueOnce(mockJsonResponse(409, { detail: 'Event code already exists' }))
+      .mockResolvedValueOnce(mockJsonResponse(201, SAMPLE_EVENT))
+    vi.stubGlobal('fetch', fetchMock)
+
+    render(<App />)
+    await waitFor(() => expect(screen.getByRole('tab', { name: /^admin$/i })).toBeInTheDocument())
+    fireEvent.click(screen.getByRole('tab', { name: /^admin$/i }))
+    await waitFor(() => expect(screen.getByRole('button', { name: /add event/i })).toBeInTheDocument())
+
+    fireEvent.click(screen.getByRole('button', { name: /add event/i }))
+    const dialog = screen.getByRole('dialog')
+    fireEvent.change(within(dialog).getByLabelText(/event code/i), { target: { value: 'CONF-01' } })
+    fireEvent.change(within(dialog).getByLabelText(/^name$/i), { target: { value: 'PyConf' } })
+    fireEvent.change(within(dialog).getByLabelText(/venue/i), { target: { value: 'Grand Arena' } })
+    fireEvent.change(within(dialog).getByLabelText(/date & time/i), { target: { value: '2026-12-25T18:00' } })
+    fireEvent.change(within(dialog).getByLabelText(/ticket price/i), { target: { value: '50' } })
+    fireEvent.change(within(dialog).getByLabelText(/seats available/i), { target: { value: '100' } })
+
+    fireEvent.click(within(dialog).getByRole('button', { name: /save event/i }))
+    await waitFor(() =>
+      expect(within(dialog).getByRole('alert')).toHaveTextContent('Event code already exists'),
+    )
+
+    fireEvent.click(within(dialog).getByRole('button', { name: /save event/i }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(screen.getByText('PyConf')).toBeInTheDocument()
+  })
+
+  it('supports Admin edit, add seats, and delete with 409 conflict handling', async () => {
+    localStorage.setItem('token', 'jwt-admin')
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(mockJsonResponse(200, ADMIN_ACCOUNT))
+      .mockResolvedValueOnce(mockJsonResponse(200, []))
+      .mockResolvedValueOnce(mockJsonResponse(200, [SAMPLE_EVENT]))
+      .mockResolvedValueOnce(mockJsonResponse(200, { ...SAMPLE_EVENT, name: 'PyConf Pro' }))
+      .mockResolvedValueOnce(mockJsonResponse(200, { ...SAMPLE_EVENT, name: 'PyConf Pro', seats_available: 120 }))
+      .mockResolvedValueOnce(mockJsonResponse(409, { detail: 'Cannot delete an event with existing bookings' }))
+      .mockResolvedValueOnce(mockJsonResponse(204, null))
+    vi.stubGlobal('fetch', fetchMock)
+
+    render(<App />)
+    await waitFor(() => expect(screen.getByRole('tab', { name: /^admin$/i })).toBeInTheDocument())
+    fireEvent.click(screen.getByRole('tab', { name: /^admin$/i }))
+    await waitFor(() => expect(screen.getByText('PyConf')).toBeInTheDocument())
+
+    fireEvent.click(screen.getByRole('button', { name: /edit/i }))
+    const dialog = screen.getByRole('dialog')
+    fireEvent.change(within(dialog).getByLabelText(/^name$/i), { target: { value: 'PyConf Pro' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: /save event/i }))
+    await waitFor(() => expect(screen.getByText('PyConf Pro')).toBeInTheDocument())
+
+    fireEvent.change(screen.getByLabelText(/seats to add/i), { target: { value: '20' } })
+    fireEvent.click(screen.getByRole('button', { name: /add seats/i }))
+    await waitFor(() => expect(screen.getByText(/120/)).toBeInTheDocument())
+
+    fireEvent.click(screen.getByRole('button', { name: /^delete$/i }))
+    fireEvent.click(screen.getByRole('button', { name: /confirm delete/i }))
+    await waitFor(() =>
+      expect(screen.getByRole('alert')).toHaveTextContent('Cannot delete an event with existing bookings'),
+    )
+    expect(screen.getByText('PyConf Pro')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: /^delete$/i }))
+    fireEvent.click(screen.getByRole('button', { name: /confirm delete/i }))
+    await waitFor(() => expect(screen.queryByText('PyConf Pro')).not.toBeInTheDocument())
+  })
+})
