@@ -14,6 +14,7 @@ from app.adapters.db.event_repository import SqlAlchemyEventRepository
 from app.adapters.db.models import EventModel, UserModel
 from app.adapters.security import Argon2PasswordHasher
 from app.application.booking_service import BookingService
+from app.config import get_settings
 from app.domain.entities import UserRole
 from app.domain.exceptions import ConflictError
 from app.seed import seed_admin
@@ -132,3 +133,16 @@ def test_seed_admin_is_idempotent(db_session: Session) -> None:
     second = seed_admin(db_session, email="root@eventhub.local", password="ChangeMe123!")
     assert first.role is UserRole.ADMIN
     assert second.id == first.id
+
+
+def test_seeded_admin_can_login_via_api(
+    client: TestClient, db_session: Session
+) -> None:
+    admin = seed_admin(db_session)
+    res = client.post(
+        "/api/auth/login",
+        json={"email": admin.email, "password": get_settings().seed_admin_password},
+    )
+
+    assert res.status_code == 200
+    assert res.json()["user"]["role"] == "ADMIN"
