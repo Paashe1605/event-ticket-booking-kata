@@ -1,6 +1,6 @@
+from fastapi.testclient import TestClient
 from sqlalchemy import text
 from sqlalchemy.orm import Session
-from fastapi.testclient import TestClient
 
 from app.config import Settings
 

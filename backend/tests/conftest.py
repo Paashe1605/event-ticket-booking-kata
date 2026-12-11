@@ -6,7 +6,12 @@ from fastapi.testclient import TestClient
 from sqlalchemy import Engine
 from sqlalchemy.orm import Session
 
-from app.adapters.db.database import Base, create_db_engine, create_session_factory, get_db
+from app.adapters.db.database import (
+    Base,
+    create_db_engine,
+    create_session_factory,
+    get_db,
+)
 from app.main import create_app
 
 
