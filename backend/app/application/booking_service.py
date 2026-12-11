@@ -1,11 +1,18 @@
 from app.application.ports import BookingRepository, Clock, EventRepository
 from app.domain.entities import (
     Booking,
+    BookingStatus,
+    BookingWithEvent,
     Event,
     calculate_booking_total,
     validate_positive_whole_int,
 )
-from app.domain.exceptions import ConflictError, NotFoundError, ValidationError
+from app.domain.exceptions import (
+    AuthorizationError,
+    ConflictError,
+    NotFoundError,
+    ValidationError,
+)
 
 
 class BookingService:
@@ -39,3 +46,25 @@ class BookingService:
     def add_seats(self, event_id: str, seats: int) -> Event:
         valid_seats = validate_positive_whole_int(seats, "seats")
         return self._booking_repo.add_seats(event_id, valid_seats)
+
+    def list_user_bookings(self, user_id: str) -> list[BookingWithEvent]:
+        return self._booking_repo.list_by_user(user_id)
+
+    def cancel_booking(self, user_id: str, booking_id: str) -> Booking:
+        booking = self._booking_repo.get_by_id(booking_id)
+        if booking is None:
+            raise NotFoundError("Booking not found")
+        if booking.user_id != user_id:
+            raise AuthorizationError("You can only cancel your own bookings")
+        if booking.status is BookingStatus.CANCELLED:
+            raise ConflictError("Booking is already cancelled")
+        event = self._event_repo.get_by_id(booking.event_id)
+        if event is None:
+            raise NotFoundError("Event not found")
+        if event.event_datetime <= self._clock.now():
+            raise ValidationError(
+                "Cannot cancel a booking after the event has started"
+            )
+        return self._booking_repo.cancel_booking(
+            booking_id, booking.event_id, booking.tickets
+        )

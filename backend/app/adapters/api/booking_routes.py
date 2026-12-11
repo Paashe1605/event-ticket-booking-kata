@@ -12,9 +12,9 @@ from app.adapters.api.dependencies import (
 )
 from app.adapters.api.event_routes import EventResponse
 from app.application.booking_service import BookingService
-from app.domain.entities import Booking, BookingStatus, User
+from app.domain.entities import Booking, BookingStatus, BookingWithEvent, User
 
-router = APIRouter(prefix="/api/events", tags=["bookings"])
+router = APIRouter(prefix="/api", tags=["bookings"])
 
 
 class BookRequest(BaseModel):
@@ -47,8 +47,35 @@ class BookingResponse(BaseModel):
         )
 
 
+class BookingWithEventResponse(BookingResponse):
+    event_code: str
+    event_name: str
+    event_venue: str
+    event_category: str
+    event_datetime: datetime
+
+    @classmethod
+    def from_booking_with_event(
+        cls, item: BookingWithEvent
+    ) -> "BookingWithEventResponse":
+        return cls(
+            id=item.id,
+            user_id=item.user_id,
+            event_id=item.event_id,
+            tickets=item.tickets,
+            total_price=item.total_price,
+            booked_at=item.booked_at,
+            status=item.status,
+            event_code=item.event_code,
+            event_name=item.event_name,
+            event_venue=item.event_venue,
+            event_category=item.event_category,
+            event_datetime=item.event_datetime,
+        )
+
+
 @router.post(
-    "/{event_id}/book",
+    "/events/{event_id}/book",
     response_model=BookingResponse,
     status_code=status.HTTP_201_CREATED,
 )
@@ -64,7 +91,7 @@ def book_tickets(
     return BookingResponse.from_domain(booking)
 
 
-@router.post("/{event_id}/add-seats", response_model=EventResponse)
+@router.post("/events/{event_id}/add-seats", response_model=EventResponse)
 def add_seats(
     event_id: str,
     payload: AddSeatsRequest,
@@ -73,3 +100,22 @@ def add_seats(
 ) -> EventResponse:
     event = booking_service.add_seats(event_id, payload.seats)
     return EventResponse.from_domain(event)
+
+
+@router.get("/bookings/me", response_model=list[BookingWithEventResponse])
+def list_my_bookings(
+    current_user: Annotated[User, Depends(get_current_user)],
+    booking_service: Annotated[BookingService, Depends(get_booking_service)],
+) -> list[BookingWithEventResponse]:
+    items = booking_service.list_user_bookings(current_user.id)
+    return [BookingWithEventResponse.from_booking_with_event(i) for i in items]
+
+
+@router.post("/bookings/{booking_id}/cancel", response_model=BookingResponse)
+def cancel_booking(
+    booking_id: str,
+    current_user: Annotated[User, Depends(get_current_user)],
+    booking_service: Annotated[BookingService, Depends(get_booking_service)],
+) -> BookingResponse:
+    booking = booking_service.cancel_booking(current_user.id, booking_id)
+    return BookingResponse.from_domain(booking)

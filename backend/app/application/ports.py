@@ -2,7 +2,14 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Protocol
 
-from app.domain.entities import Booking, Event, EventSearchFilter, User, UserRole
+from app.domain.entities import (
+    Booking,
+    BookingWithEvent,
+    Event,
+    EventSearchFilter,
+    User,
+    UserRole,
+)
 
 
 class Clock(Protocol):
@@ -36,6 +43,10 @@ class EventRepository(Protocol):
 
 
 class BookingRepository(Protocol):
+    def get_by_id(self, booking_id: str) -> Booking | None: ...
+
+    def list_by_user(self, user_id: str) -> list[BookingWithEvent]: ...
+
     def book_tickets(
         self,
         user_id: str,
@@ -46,6 +57,10 @@ class BookingRepository(Protocol):
     ) -> Booking: ...
 
     def add_seats(self, event_id: str, seats: int) -> Event: ...
+
+    def cancel_booking(
+        self, booking_id: str, event_id: str, tickets: int
+    ) -> Booking: ...
 
 
 class PasswordHasher(Protocol):

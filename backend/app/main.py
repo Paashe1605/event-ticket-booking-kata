@@ -2,6 +2,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import Engine
 
@@ -10,6 +11,7 @@ from app.adapters.api.booking_routes import router as booking_router
 from app.adapters.api.event_routes import router as event_router
 from app.adapters.db import models
 from app.adapters.db.database import get_engine
+from app.config import get_settings
 from app.domain.exceptions import (
     AuthenticationError,
     AuthorizationError,
@@ -42,6 +44,13 @@ def create_app(engine: Engine | None = None) -> FastAPI:
         yield
 
     app = FastAPI(title="Event Ticket Booking API", lifespan=lifespan)
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=get_settings().cors_origins,
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
     _register_exception_handlers(app)
     app.include_router(auth_router)
     app.include_router(event_router)

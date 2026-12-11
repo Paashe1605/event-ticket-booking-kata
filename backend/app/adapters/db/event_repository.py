@@ -76,7 +76,11 @@ class SqlAlchemyEventRepository:
         if model is None:
             return False
         self._session.delete(model)
-        self._session.commit()
+        try:
+            self._session.commit()
+        except IntegrityError as exc:
+            self._session.rollback()
+            raise ConflictError("Cannot delete an event with existing bookings") from exc
         return True
 
     def list_upcoming(

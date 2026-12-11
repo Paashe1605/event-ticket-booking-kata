@@ -49,6 +49,22 @@ class Booking:
     status: BookingStatus
 
 
+@dataclass(frozen=True, slots=True)
+class BookingWithEvent:
+    id: str
+    user_id: str
+    event_id: str
+    tickets: int
+    total_price: Decimal
+    booked_at: datetime
+    status: BookingStatus
+    event_code: str
+    event_name: str
+    event_venue: str
+    event_category: str
+    event_datetime: datetime
+
+
 def _require_text(value: str, field_name: str) -> str:
     cleaned = value.strip()
     if not cleaned:
