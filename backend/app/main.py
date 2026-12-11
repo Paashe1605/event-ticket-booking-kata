@@ -6,11 +6,13 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import Engine
 
+from app.adapters.api.admin_routes import router as admin_router
 from app.adapters.api.auth_routes import router as auth_router
 from app.adapters.api.booking_routes import router as booking_router
 from app.adapters.api.event_routes import router as event_router
+from app.adapters.api.pass_routes import router as pass_router
 from app.adapters.db import models
-from app.adapters.db.database import get_engine
+from app.adapters.db.database import ensure_sqlite_columns, get_engine
 from app.config import get_settings
 from app.domain.exceptions import (
     AuthenticationError,
@@ -40,7 +42,9 @@ def _register_exception_handlers(app: FastAPI) -> None:
 def create_app(engine: Engine | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
-        models.Base.metadata.create_all(bind=engine or get_engine())
+        target_engine = engine or get_engine()
+        models.Base.metadata.create_all(bind=target_engine)
+        ensure_sqlite_columns(target_engine)
         yield
 
     app = FastAPI(title="Event Ticket Booking API", lifespan=lifespan)
@@ -55,6 +59,8 @@ def create_app(engine: Engine | None = None) -> FastAPI:
     app.include_router(auth_router)
     app.include_router(event_router)
     app.include_router(booking_router)
+    app.include_router(pass_router)
+    app.include_router(admin_router)
 
     @app.get("/api/health")
     def health_check() -> dict[str, str]:

@@ -49,6 +49,8 @@ class SqlAlchemyBookingRepository:
                 event_venue=e.venue,
                 event_category=e.category,
                 event_datetime=_ensure_utc(e.event_datetime),
+                banner_url=e.banner_url,
+                logo_url=e.logo_url,
             )
             for b, e in rows
         ]

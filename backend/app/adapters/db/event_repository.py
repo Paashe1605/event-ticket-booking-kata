@@ -54,6 +54,8 @@ class SqlAlchemyEventRepository:
             event_datetime=event.event_datetime,
             ticket_price=event.ticket_price,
             seats_available=event.seats_available,
+            banner_url=event.banner_url,
+            logo_url=event.logo_url,
         )
         self._session.add(model)
         return self._commit_model(model)
@@ -69,6 +71,8 @@ class SqlAlchemyEventRepository:
         model.event_datetime = event.event_datetime
         model.ticket_price = event.ticket_price
         model.seats_available = event.seats_available
+        model.banner_url = event.banner_url
+        model.logo_url = event.logo_url
         return self._commit_model(model)
 
     def delete(self, event_id: str) -> bool:

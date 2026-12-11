@@ -2,7 +2,7 @@ from collections.abc import Generator
 from functools import lru_cache
 from typing import Any
 
-from sqlalchemy import Engine, create_engine, event
+from sqlalchemy import Engine, create_engine, event, text
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from app.config import get_settings
@@ -31,6 +31,18 @@ def create_db_engine(database_url: str) -> Engine:
     if is_sqlite:
         _configure_sqlite(engine)
     return engine
+
+
+def ensure_sqlite_columns(engine: Engine) -> None:
+    if engine.dialect.name != "sqlite":
+        return
+    with engine.begin() as conn:
+        cols = {row[1] for row in conn.execute(text("PRAGMA table_info(events)"))}
+        if not cols:
+            return
+        for col in ("banner_url", "logo_url"):
+            if col not in cols:
+                conn.execute(text(f"ALTER TABLE events ADD COLUMN {col} VARCHAR(500)"))
 
 
 def create_session_factory(engine: Engine) -> sessionmaker[Session]:

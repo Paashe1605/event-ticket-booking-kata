@@ -3,51 +3,17 @@ from decimal import Decimal
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Response, status
-from pydantic import BaseModel
 
 from app.adapters.api.dependencies import (
     get_current_user,
     get_event_service,
     require_admin,
 )
+from app.adapters.api.schemas import EventResponse, EventUpsertRequest
 from app.application.event_service import EventService
-from app.domain.entities import Event, EventSearchFilter, User
+from app.domain.entities import EventSearchFilter, User
 
 router = APIRouter(prefix="/api/events", tags=["events"])
-
-
-class EventUpsertRequest(BaseModel):
-    event_code: str
-    name: str
-    venue: str
-    category: str
-    event_datetime: datetime
-    ticket_price: Decimal
-    seats_available: int
-
-
-class EventResponse(BaseModel):
-    id: str
-    event_code: str
-    name: str
-    venue: str
-    category: str
-    event_datetime: datetime
-    ticket_price: Decimal
-    seats_available: int
-
-    @classmethod
-    def from_domain(cls, event: Event) -> "EventResponse":
-        return cls(
-            id=event.id,
-            event_code=event.event_code,
-            name=event.name,
-            venue=event.venue,
-            category=event.category,
-            event_datetime=event.event_datetime,
-            ticket_price=event.ticket_price,
-            seats_available=event.seats_available,
-        )
 
 
 def _build_search_filter(
@@ -62,15 +28,10 @@ def _build_search_filter(
     offset: int = 0,
 ) -> EventSearchFilter:
     return EventSearchFilter(
-        name=name,
-        venue=venue,
-        category=category,
-        date_from=date_from,
-        date_to=date_to,
-        min_price=min_price,
-        max_price=max_price,
-        limit=limit,
-        offset=offset,
+        name=name, venue=venue, category=category,
+        date_from=date_from, date_to=date_to,
+        min_price=min_price, max_price=max_price,
+        limit=limit, offset=offset,
     )
 
 
@@ -102,13 +63,9 @@ def create_event(
     event_service: Annotated[EventService, Depends(get_event_service)],
 ) -> EventResponse:
     event = event_service.create_event(
-        payload.event_code,
-        payload.name,
-        payload.venue,
-        payload.category,
-        payload.event_datetime,
-        payload.ticket_price,
-        payload.seats_available,
+        payload.event_code, payload.name, payload.venue, payload.category,
+        payload.event_datetime, payload.ticket_price, payload.seats_available,
+        payload.banner_url, payload.logo_url,
     )
     return EventResponse.from_domain(event)
 
@@ -121,14 +78,9 @@ def update_event(
     event_service: Annotated[EventService, Depends(get_event_service)],
 ) -> EventResponse:
     event = event_service.update_event(
-        event_id,
-        payload.event_code,
-        payload.name,
-        payload.venue,
-        payload.category,
-        payload.event_datetime,
-        payload.ticket_price,
-        payload.seats_available,
+        event_id, payload.event_code, payload.name, payload.venue,
+        payload.category, payload.event_datetime, payload.ticket_price,
+        payload.seats_available, payload.banner_url, payload.logo_url,
     )
     return EventResponse.from_domain(event)
 

@@ -1,9 +1,24 @@
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import datetime
 from decimal import Decimal
 from enum import StrEnum
 
 from app.domain.exceptions import ValidationError
+from app.domain.validators import (
+    calculate_booking_total,
+    normalize_utc,
+    require_text,
+    validate_optional_url,
+    validate_pagination,
+    validate_positive_whole_int,
+    validate_price_range,
+)
+
+__all__ = [
+    "Booking", "BookingStatus", "BookingWithEvent", "Event", "EventSearchFilter",
+    "User", "UserRole", "calculate_booking_total", "create_validated_event",
+    "validate_pagination", "validate_positive_whole_int",
+]
 
 
 class UserRole(StrEnum):
@@ -36,6 +51,8 @@ class Event:
     event_datetime: datetime
     ticket_price: Decimal
     seats_available: int
+    banner_url: str | None = None
+    logo_url: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -63,47 +80,8 @@ class BookingWithEvent:
     event_venue: str
     event_category: str
     event_datetime: datetime
-
-
-def _require_text(value: str, field_name: str) -> str:
-    cleaned = value.strip()
-    if not cleaned:
-        raise ValidationError(f"{field_name} cannot be empty")
-    return cleaned
-
-
-def _normalize_utc(value: datetime, field_name: str = "event_datetime") -> datetime:
-    if value.tzinfo is None or value.utcoffset() is None:
-        raise ValidationError(f"{field_name} must be timezone-aware")
-    return value.astimezone(UTC)
-
-
-def validate_pagination(limit: int, offset: int) -> None:
-    if isinstance(limit, bool) or limit < 1 or limit > 100:
-        raise ValidationError("limit must be between 1 and 100")
-    if isinstance(offset, bool) or offset < 0:
-        raise ValidationError("offset must be zero or greater")
-
-
-def validate_positive_whole_int(value: int, field_name: str) -> int:
-    if isinstance(value, bool) or not isinstance(value, int) or value < 1:
-        raise ValidationError(f"{field_name} must be an integer of at least 1")
-    return value
-
-
-def calculate_booking_total(ticket_price: Decimal, tickets: int) -> Decimal:
-    return (ticket_price * tickets).quantize(Decimal("0.01"))
-
-
-def _validate_price_range(
-    min_price: Decimal | None, max_price: Decimal | None
-) -> None:
-    if min_price is not None and (not min_price.is_finite() or min_price < Decimal(0)):
-        raise ValidationError("min_price must be zero or greater")
-    if max_price is not None and (not max_price.is_finite() or max_price < Decimal(0)):
-        raise ValidationError("max_price must be zero or greater")
-    if min_price is not None and max_price is not None and min_price > max_price:
-        raise ValidationError("min_price cannot exceed max_price")
+    banner_url: str | None = None
+    logo_url: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -124,12 +102,12 @@ class EventSearchFilter:
             if val is not None:
                 object.__setattr__(self, attr, val.strip() or None)
         if self.date_from is not None:
-            object.__setattr__(self, "date_from", _normalize_utc(self.date_from, "date_from"))
+            object.__setattr__(self, "date_from", normalize_utc(self.date_from, "date_from"))
         if self.date_to is not None:
-            object.__setattr__(self, "date_to", _normalize_utc(self.date_to, "date_to"))
+            object.__setattr__(self, "date_to", normalize_utc(self.date_to, "date_to"))
         if self.date_from is not None and self.date_to is not None and self.date_from > self.date_to:
             raise ValidationError("date_from cannot be after date_to")
-        _validate_price_range(self.min_price, self.max_price)
+        validate_price_range(self.min_price, self.max_price)
         validate_pagination(self.limit, self.offset)
 
 
@@ -142,6 +120,8 @@ def create_validated_event(
     event_datetime: datetime,
     ticket_price: Decimal,
     seats_available: int,
+    banner_url: str | None = None,
+    logo_url: str | None = None,
 ) -> Event:
     if not ticket_price.is_finite() or ticket_price < Decimal(0):
         raise ValidationError("ticket_price must be zero or greater")
@@ -149,11 +129,13 @@ def create_validated_event(
         raise ValidationError("seats_available must be zero or greater")
     return Event(
         id=event_id,
-        event_code=_require_text(event_code, "event_code").upper(),
-        name=_require_text(name, "name"),
-        venue=_require_text(venue, "venue"),
-        category=_require_text(category, "category"),
-        event_datetime=_normalize_utc(event_datetime),
+        event_code=require_text(event_code, "event_code").upper(),
+        name=require_text(name, "name"),
+        venue=require_text(venue, "venue"),
+        category=require_text(category, "category"),
+        event_datetime=normalize_utc(event_datetime),
         ticket_price=ticket_price.quantize(Decimal("0.01")),
         seats_available=seats_available,
+        banner_url=validate_optional_url(banner_url, "banner_url"),
+        logo_url=validate_optional_url(logo_url, "logo_url"),
     )

@@ -33,16 +33,12 @@ class EventService:
         event_datetime: datetime,
         ticket_price: Decimal,
         seats_available: int,
+        banner_url: str | None = None,
+        logo_url: str | None = None,
     ) -> Event:
         event = create_validated_event(
-            str(uuid.uuid4()),
-            event_code,
-            name,
-            venue,
-            category,
-            event_datetime,
-            ticket_price,
-            seats_available,
+            str(uuid.uuid4()), event_code, name, venue, category,
+            event_datetime, ticket_price, seats_available, banner_url, logo_url,
         )
         if self._event_repo.get_by_code(event.event_code) is not None:
             raise ConflictError("Event code already exists")
@@ -58,18 +54,14 @@ class EventService:
         event_datetime: datetime,
         ticket_price: Decimal,
         seats_available: int,
+        banner_url: str | None = None,
+        logo_url: str | None = None,
     ) -> Event:
         if self._event_repo.get_by_id(event_id) is None:
             raise NotFoundError("Event not found")
         updated = create_validated_event(
-            event_id,
-            event_code,
-            name,
-            venue,
-            category,
-            event_datetime,
-            ticket_price,
-            seats_available,
+            event_id, event_code, name, venue, category,
+            event_datetime, ticket_price, seats_available, banner_url, logo_url,
         )
         owner = self._event_repo.get_by_code(updated.event_code)
         if owner is not None and owner.id != event_id:

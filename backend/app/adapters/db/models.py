@@ -56,6 +56,8 @@ class EventModel(Base):
         Numeric(10, 2), index=True, nullable=False
     )
     seats_available: Mapped[int] = mapped_column(Integer, nullable=False)
+    banner_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    logo_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
 
     def to_domain(self) -> Event:
         return Event(
@@ -67,6 +69,8 @@ class EventModel(Base):
             event_datetime=_ensure_utc(self.event_datetime),
             ticket_price=Decimal(self.ticket_price).quantize(Decimal("0.01")),
             seats_available=self.seats_available,
+            banner_url=self.banner_url,
+            logo_url=self.logo_url,
         )
 
 

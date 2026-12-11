@@ -1,4 +1,5 @@
 from datetime import UTC, datetime, timedelta
+from typing import Any
 
 import jwt
 from pwdlib import PasswordHash
@@ -43,3 +44,34 @@ class JwtTokenService:
         if not isinstance(sub, str) or not isinstance(role, str):
             raise AuthenticationError("Invalid or expired token")
         return {"sub": sub, "role": role}
+
+
+class PassTokenService:
+    def __init__(self, secret_key: str, algorithm: str = "HS256") -> None:
+        self._secret_key = secret_key
+        self._algorithm = algorithm
+
+    def sign_pass(
+        self, booking_id: str, event_id: str, user_id: str, tickets: int
+    ) -> str:
+        payload = {
+            "typ": "event_pass",
+            "booking_id": booking_id,
+            "event_id": event_id,
+            "user_id": user_id,
+            "tickets": tickets,
+        }
+        return jwt.encode(payload, self._secret_key, algorithm=self._algorithm)
+
+    def verify_pass_token(self, token: str) -> dict[str, Any] | None:
+        try:
+            payload = jwt.decode(
+                token, self._secret_key, algorithms=[self._algorithm]
+            )
+        except jwt.PyJWTError:
+            return None
+        if payload.get("typ") != "event_pass" or not isinstance(
+            payload.get("booking_id"), str
+        ):
+            return None
+        return payload
