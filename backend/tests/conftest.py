@@ -6,8 +6,8 @@ from fastapi.testclient import TestClient
 from sqlalchemy import Engine
 from sqlalchemy.orm import Session
 
+from app.adapters.db import models
 from app.adapters.db.database import (
-    Base,
     create_db_engine,
     create_session_factory,
     get_db,
@@ -19,7 +19,7 @@ from app.main import create_app
 def db_engine(tmp_path: Path) -> Generator[Engine, None, None]:
     db_file = tmp_path / "test_event_booking.db"
     engine = create_db_engine(f"sqlite:///{db_file}")
-    Base.metadata.create_all(bind=engine)
+    models.Base.metadata.create_all(bind=engine)
     try:
         yield engine
     finally:
@@ -34,8 +34,10 @@ def db_session(db_engine: Engine) -> Generator[Session, None, None]:
 
 
 @pytest.fixture
-def client(db_session: Session) -> Generator[TestClient, None, None]:
-    app = create_app()
+def client(
+    db_engine: Engine, db_session: Session
+) -> Generator[TestClient, None, None]:
+    app = create_app(engine=db_engine)
 
     def override_get_db() -> Generator[Session, None, None]:
         yield db_session
