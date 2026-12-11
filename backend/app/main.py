@@ -1,8 +1,47 @@
-from fastapi import FastAPI
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+from sqlalchemy import Engine
+
+from app.adapters.api.auth_routes import router as auth_router
+from app.adapters.db import models
+from app.adapters.db.database import get_engine
+from app.domain.exceptions import (
+    AuthenticationError,
+    AuthorizationError,
+    ConflictError,
+    DomainError,
+    NotFoundError,
+    ValidationError,
+)
+
+_ERROR_STATUS_MAP: dict[type[DomainError], int] = {
+    ValidationError: 400,
+    AuthenticationError: 401,
+    AuthorizationError: 403,
+    NotFoundError: 404,
+    ConflictError: 409,
+}
 
 
-def create_app() -> FastAPI:
-    app = FastAPI(title="Event Ticket Booking API")
+def _register_exception_handlers(app: FastAPI) -> None:
+    @app.exception_handler(DomainError)
+    def handle_domain_error(_: Request, exc: DomainError) -> JSONResponse:
+        status_code = _ERROR_STATUS_MAP.get(type(exc), 400)
+        return JSONResponse(status_code=status_code, content={"detail": exc.message})
+
+
+def create_app(engine: Engine | None = None) -> FastAPI:
+    @asynccontextmanager
+    async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        models.Base.metadata.create_all(bind=engine or get_engine())
+        yield
+
+    app = FastAPI(title="Event Ticket Booking API", lifespan=lifespan)
+    _register_exception_handlers(app)
+    app.include_router(auth_router)
 
     @app.get("/api/health")
     def health_check() -> dict[str, str]:

@@ -1,0 +1,23 @@
+from typing import Protocol
+
+from app.domain.entities import User, UserRole
+
+
+class UserRepository(Protocol):
+    def get_by_email(self, email: str) -> User | None: ...
+
+    def get_by_id(self, user_id: str) -> User | None: ...
+
+    def add(self, user: User) -> User: ...
+
+
+class PasswordHasher(Protocol):
+    def hash(self, plain_password: str) -> str: ...
+
+    def verify(self, plain_password: str, hashed_password: str) -> bool: ...
+
+
+class TokenService(Protocol):
+    def create_access_token(self, user_id: str, role: UserRole) -> str: ...
+
+    def decode_access_token(self, token: str) -> dict[str, str]: ...
