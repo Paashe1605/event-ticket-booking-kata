@@ -1,5 +1,6 @@
 import { Calendar, ExternalLink, MapPin, QrCode } from 'lucide-react'
 
+import { useCurrency } from '../context/CurrencyContext'
 import { useI18n } from '../context/I18nContext'
 import type { BookingWithEventItem } from '../types'
 import { EventMediaBanner } from './EventMediaBanner'
@@ -26,6 +27,7 @@ export function BookingPassCard({
   onViewPass,
 }: BookingPassCardProps) {
   const { t } = useI18n()
+  const { formatPrice } = useCurrency()
   const isUpcoming = new Date(b.event_datetime).getTime() > nowMs
   const canCancel = b.status === 'confirmed' && isUpcoming
   const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(b.event_venue)}`
@@ -41,7 +43,10 @@ export function BookingPassCard({
         />
         <div className="p-5">
           <div className="flex items-center justify-between gap-2">
-            <span className="rounded-md border border-zinc-200 bg-zinc-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+            <span
+              translate="no"
+              className="rounded-md border border-zinc-200 bg-zinc-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+            >
               {b.event_code}
             </span>
             <span
@@ -71,13 +76,16 @@ export function BookingPassCard({
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-dashed border-zinc-200 px-5 py-3.5 dark:border-zinc-800">
         <div className="flex items-center gap-4 text-xs">
           <div><span className="text-zinc-500">{t.ticketsLabel}: </span><strong className="font-mono">{b.tickets}</strong></div>
-          <div><span className="text-zinc-500">{t.totalPaid}: </span><strong className="font-mono tabular-nums">${Number(b.total_price).toFixed(2)}</strong></div>
+          <div>
+            <span className="text-zinc-500">{t.totalPaid}: </span>
+            <strong translate="no" className="font-mono tabular-nums">{formatPrice(b.total_price)}</strong>
+          </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {b.status === 'confirmed' && (
             <button type="button" onClick={onViewPass} className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-500">
               <QrCode className="h-3.5 w-3.5" />
-              <span>View Pass / PDF</span>
+              <span>{t.viewPass}</span>
             </button>
           )}
           {canCancel ? (

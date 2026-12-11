@@ -66,7 +66,7 @@ describe('Regional Currency, 8-Language Switcher & Monochrome Hero', () => {
     expect(screen.getByRole('button', { name: /बाहेर पडा/i })).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: /language/i }))
-    fireEvent.change(screen.getByLabelText(/search language/i), { target: { value: '日本語' } })
+    fireEvent.change(screen.getByLabelText('भाषा शोधा'), { target: { value: '日本語' } })
     fireEvent.click(screen.getByRole('option', { name: /日本語/i }))
     expect(document.documentElement.lang).toBe('ja')
   })

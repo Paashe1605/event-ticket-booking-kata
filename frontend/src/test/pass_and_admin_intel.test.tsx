@@ -140,7 +140,7 @@ describe('Slice 11: Media, QR Pass, Code Generator & Admin Intelligence', () => 
     vi.stubGlobal('fetch', fetchMock)
 
     render(<App />)
-    await waitFor(() => expect(screen.getByText('$1250.00')).toBeInTheDocument())
+    await waitFor(() => expect(screen.getByText(/\$1,?250\.00/)).toBeInTheDocument())
     expect(screen.getByText('25.0%')).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: /verify pass/i }))

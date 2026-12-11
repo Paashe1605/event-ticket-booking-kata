@@ -3,42 +3,23 @@ import { LogOut, Moon, Sun } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useI18n } from '../context/I18nContext'
 import { useTheme } from '../context/ThemeContext'
-import { LANG_LABELS, type Lang } from '../i18n/translations'
 import { BrandMark } from './BrandMark'
-
-const LANGS: Lang[] = ['en', 'hi', 'gu', 'es']
+import { CurrencySelector } from './CurrencySelector'
+import { LanguageDropdown } from './LanguageDropdown'
 
 export function Navbar() {
   const { user, logout } = useAuth()
   const { theme, toggleTheme } = useTheme()
-  const { lang, setLang, t } = useI18n()
+  const { t } = useI18n()
 
   return (
     <header className="sticky top-0 z-30 border-b border-zinc-200 bg-white/85 backdrop-blur-md dark:border-zinc-800 dark:bg-zinc-950/85">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
         <BrandMark />
 
-        <div className="flex items-center gap-2 sm:gap-3">
-          <div
-            className="flex items-center rounded-lg border border-zinc-200 bg-zinc-100/80 p-0.5 dark:border-zinc-800 dark:bg-zinc-900"
-            role="group"
-            aria-label="Language"
-          >
-            {LANGS.map((code) => (
-              <button
-                key={code}
-                type="button"
-                onClick={() => setLang(code)}
-                className={`rounded-md px-2 py-1 text-xs font-medium transition-colors ${
-                  lang === code
-                    ? 'bg-white text-zinc-950 shadow-xs dark:bg-zinc-800 dark:text-zinc-50'
-                    : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'
-                }`}
-              >
-                {LANG_LABELS[code]}
-              </button>
-            ))}
-          </div>
+        <div className="flex items-center gap-2 sm:gap-2.5">
+          <CurrencySelector />
+          <LanguageDropdown />
 
           <button
             type="button"

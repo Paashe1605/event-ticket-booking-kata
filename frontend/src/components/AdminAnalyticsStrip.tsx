@@ -1,8 +1,13 @@
 import { CalendarDays, DollarSign, Gauge, Ticket } from 'lucide-react'
 
+import { useCurrency } from '../context/CurrencyContext'
+import { useI18n } from '../context/I18nContext'
 import type { AdminAnalytics } from '../types'
 
 export function AdminAnalyticsStrip({ analytics }: { analytics: AdminAnalytics | null }) {
+  const { t } = useI18n()
+  const { formatPrice } = useCurrency()
+
   if (!analytics) {
     return (
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -14,10 +19,10 @@ export function AdminAnalyticsStrip({ analytics }: { analytics: AdminAnalytics |
   }
 
   const cards = [
-    { icon: CalendarDays, label: 'Events', value: `${analytics.upcoming_events} / ${analytics.total_events}`, sub: 'Upcoming / Total' },
-    { icon: Ticket, label: 'Tickets Sold', value: String(analytics.confirmed_tickets_sold), sub: analytics.top_event_name ? `Top: ${analytics.top_event_name}` : 'No sales yet' },
-    { icon: DollarSign, label: 'Gross Revenue', value: `$${Number(analytics.gross_revenue).toFixed(2)}`, sub: `${analytics.total_bookings} bookings` },
-    { icon: Gauge, label: 'Occupancy', value: `${analytics.occupancy_rate.toFixed(1)}%`, sub: `${analytics.total_seats_remaining} seats left` },
+    { icon: CalendarDays, label: t.analyticsEvents, value: `${analytics.upcoming_events} / ${analytics.total_events}`, sub: 'Upcoming / Total' },
+    { icon: Ticket, label: t.analyticsSold, value: String(analytics.confirmed_tickets_sold), sub: analytics.top_event_name ? `Top: ${analytics.top_event_name}` : 'No sales yet' },
+    { icon: DollarSign, label: t.analyticsRevenue, value: formatPrice(analytics.gross_revenue), sub: `${analytics.total_bookings} bookings` },
+    { icon: Gauge, label: t.analyticsOccupancy, value: `${analytics.occupancy_rate.toFixed(1)}%`, sub: `${analytics.total_seats_remaining} ${t.seatsLeft}` },
   ]
 
   return (

@@ -82,33 +82,21 @@ export function AuthPanel() {
         <h1 className="mt-6 text-xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50">
           {mode === 'login' ? t.signIn : t.createAccount}
         </h1>
-
         {error && (
           <div role="alert" className="mt-4 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs font-medium text-rose-700 dark:text-rose-300">
             {error}
           </div>
         )}
-
         <form onSubmit={handleSubmit} noValidate className="mt-5 space-y-4">
           {mode === 'register' && (
             <div>
-              <label htmlFor="auth-name" className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-                {t.fullName}
-              </label>
-              <input
-                id="auth-name"
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2.5 text-sm text-zinc-950 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-50"
-              />
+              <label htmlFor="auth-name" className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300">{t.fullName}</label>
+              <input id="auth-name" type="text" value={name} onChange={(e) => setName(e.target.value)} className="mt-1.5 w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2.5 text-sm text-zinc-950 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-50" />
             </div>
           )}
 
           <div>
-            <label htmlFor="auth-email" className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-              {t.email}
-            </label>
+            <label htmlFor="auth-email" className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300">{t.email}</label>
             <input
               id="auth-email"
               type="email"
@@ -119,9 +107,7 @@ export function AuthPanel() {
           </div>
 
           <div>
-            <label htmlFor="auth-password" className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-              {t.password}
-            </label>
+            <label htmlFor="auth-password" className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300">{t.password}</label>
             <div className="relative mt-1.5">
               <input
                 id="auth-password"

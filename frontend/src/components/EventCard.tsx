@@ -1,5 +1,6 @@
 import { Calendar, ExternalLink, MapPin, Ticket } from 'lucide-react'
 
+import { useCurrency } from '../context/CurrencyContext'
 import { useI18n } from '../context/I18nContext'
 import type { EventItem } from '../types'
 import { EventMediaBanner } from './EventMediaBanner'
@@ -12,6 +13,7 @@ interface EventCardProps {
 
 export function EventCard({ event, nowMs, onBook }: EventCardProps) {
   const { t } = useI18n()
+  const { formatPrice } = useCurrency()
   const isStarted = new Date(event.event_datetime).getTime() <= nowMs
   const isSoldOut = event.seats_available === 0
   const isDisabled = isStarted || isSoldOut
@@ -61,7 +63,10 @@ export function EventCard({ event, nowMs, onBook }: EventCardProps) {
         />
         <div className="p-5">
           <div className="flex items-center justify-between gap-2">
-            <span className="rounded-md border border-zinc-200 bg-zinc-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+            <span
+              translate="no"
+              className="rounded-md border border-zinc-200 bg-zinc-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+            >
               {event.event_code}
             </span>
             <span className="rounded-md border border-zinc-200 px-2 py-0.5 text-[11px] font-medium capitalize text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
@@ -98,8 +103,11 @@ export function EventCard({ event, nowMs, onBook }: EventCardProps) {
       <div className="border-t border-dashed border-zinc-200 px-5 py-4 dark:border-zinc-800">
         <div className="flex items-center justify-between gap-2">
           <div>
-            <p className="font-mono text-lg font-bold tabular-nums text-zinc-950 dark:text-zinc-50">
-              ${Number(event.ticket_price).toFixed(2)}
+            <p
+              translate="no"
+              className="font-mono text-lg font-bold tabular-nums text-zinc-950 dark:text-zinc-50"
+            >
+              {formatPrice(event.ticket_price)}
             </p>
             <div className="mt-1">{seatBadge()}</div>
           </div>

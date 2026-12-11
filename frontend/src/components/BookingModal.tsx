@@ -5,6 +5,7 @@ import { Loader2, Minus, Plus, X } from 'lucide-react'
 import { ApiClientError } from '../api/client'
 import { eventsApi } from '../api/eventsApi'
 import { useAuth } from '../context/AuthContext'
+import { useCurrency } from '../context/CurrencyContext'
 import { useI18n } from '../context/I18nContext'
 import type { EventItem } from '../types'
 
@@ -17,6 +18,7 @@ interface BookingModalProps {
 export function BookingModal({ event, onClose, onBooked }: BookingModalProps) {
   const { token } = useAuth()
   const { t } = useI18n()
+  const { formatPrice } = useCurrency()
   const [tickets, setTickets] = useState(1)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -24,7 +26,7 @@ export function BookingModal({ event, onClose, onBooked }: BookingModalProps) {
   const clampQty = (next: number) =>
     Math.max(1, Math.min(event.seats_available, Math.floor(next) || 1))
 
-  const total = (tickets * Number(event.ticket_price)).toFixed(2)
+  const total = formatPrice(tickets * Number(event.ticket_price))
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
@@ -72,7 +74,7 @@ export function BookingModal({ event, onClose, onBooked }: BookingModalProps) {
         <div className="mt-4 grid grid-cols-2 gap-3 rounded-xl border border-zinc-200 bg-zinc-50 p-3 text-xs dark:border-zinc-800 dark:bg-zinc-950">
           <div>
             <span className="text-zinc-500">{t.unitPrice}</span>
-            <p className="font-mono font-bold tabular-nums">${Number(event.ticket_price).toFixed(2)}</p>
+            <p translate="no" className="font-mono font-bold tabular-nums">{formatPrice(event.ticket_price)}</p>
           </div>
           <div>
             <span className="text-zinc-500">{t.availableSeats}</span>
@@ -122,24 +124,16 @@ export function BookingModal({ event, onClose, onBooked }: BookingModalProps) {
 
           <div className="flex items-center justify-between border-t border-zinc-200 pt-4 dark:border-zinc-800">
             <span className="text-xs font-semibold text-zinc-600 dark:text-zinc-400">{t.totalAmount}</span>
-            <span className="font-mono text-xl font-extrabold tabular-nums text-zinc-950 dark:text-zinc-50">
-              ${total}
+            <span translate="no" className="font-mono text-xl font-extrabold tabular-nums text-zinc-950 dark:text-zinc-50">
+              {total}
             </span>
           </div>
 
           <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="flex-1 rounded-xl border border-zinc-200 px-4 py-2.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
-            >
+            <button type="button" onClick={onClose} className="flex-1 rounded-xl border border-zinc-200 px-4 py-2.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800">
               {t.cancelBtn}
             </button>
-            <button
-              type="submit"
-              disabled={submitting}
-              className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white transition-all hover:bg-emerald-500 active:scale-[0.98] disabled:opacity-60"
-            >
+            <button type="submit" disabled={submitting} className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white transition-all hover:bg-emerald-500 active:scale-[0.98] disabled:opacity-60">
               {submitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               <span>{t.confirmBooking}</span>
             </button>

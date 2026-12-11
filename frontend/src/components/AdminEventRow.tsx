@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Download, Pencil, Plus, Trash2 } from 'lucide-react'
 
+import { useCurrency } from '../context/CurrencyContext'
 import { useI18n } from '../context/I18nContext'
 import type { EventItem } from '../types'
 
@@ -20,6 +21,7 @@ export function AdminEventRow({
   onExportCsv,
 }: AdminEventRowProps) {
   const { t } = useI18n()
+  const { formatPrice } = useCurrency()
   const [seatsInput, setSeatsInput] = useState('10')
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -50,12 +52,18 @@ export function AdminEventRow({
     <div className="flex flex-col justify-between gap-4 rounded-2xl border border-zinc-200 bg-white p-4 sm:flex-row sm:items-center dark:border-zinc-800 dark:bg-zinc-900">
       <div className="space-y-1">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-md border border-zinc-200 bg-zinc-100 px-2 py-0.5 font-mono text-[11px] font-semibold dark:border-zinc-700 dark:bg-zinc-800">
+          <span
+            translate="no"
+            className="rounded-md border border-zinc-200 bg-zinc-100 px-2 py-0.5 font-mono text-[11px] font-semibold dark:border-zinc-700 dark:bg-zinc-800"
+          >
             {event.event_code}
           </span>
           <span className="text-xs font-medium capitalize text-zinc-500">{event.category}</span>
-          <span className="font-mono text-xs font-bold tabular-nums text-emerald-700 dark:text-emerald-400">
-            ${Number(event.ticket_price).toFixed(2)}
+          <span
+            translate="no"
+            className="font-mono text-xs font-bold tabular-nums text-emerald-700 dark:text-emerald-400"
+          >
+            {formatPrice(event.ticket_price)}
           </span>
           <span className="font-mono text-xs text-zinc-600 dark:text-zinc-400">
             {event.seats_available} {t.seatsLeft}
@@ -85,7 +93,7 @@ export function AdminEventRow({
 
         <button type="button" onClick={() => void onExportCsv(event)} className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 px-2.5 py-1.5 text-xs font-semibold hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">
           <Download className="h-3.5 w-3.5" />
-          <span>CSV</span>
+          <span>{t.csvBtn}</span>
         </button>
 
         <button type="button" onClick={() => onEdit(event)} className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 px-2.5 py-1.5 text-xs font-semibold hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">

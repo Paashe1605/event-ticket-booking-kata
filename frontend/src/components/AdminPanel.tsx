@@ -86,7 +86,7 @@ export function AdminPanel() {
       <AdminAnalyticsStrip analytics={analytics} />
       <div className="flex flex-wrap items-center justify-end gap-2">
         <button type="button" onClick={() => setVerifyOpen(true)} className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-300 bg-white px-4 py-2 text-xs font-semibold text-zinc-900 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800">
-          <QrCode className="h-4 w-4 text-emerald-500" /><span>Verify Pass</span>
+          <QrCode className="h-4 w-4 text-emerald-500" /><span>{t.verifyPass}</span>
         </button>
         <button type="button" onClick={() => setModalEvent(null)} className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white transition-all hover:bg-emerald-500 active:scale-[0.98]">
           <Plus className="h-4 w-4" /><span>{t.addEvent}</span>

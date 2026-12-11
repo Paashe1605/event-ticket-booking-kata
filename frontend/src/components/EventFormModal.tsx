@@ -100,7 +100,7 @@ export function EventFormModal({ initialEvent, onClose, onSaved }: EventFormModa
               <input id="ev-code" type="text" value={eventCode} onChange={(e) => setEventCode(e.target.value)} className="w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 font-mono text-xs uppercase text-zinc-950 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-50" />
               <button type="button" onClick={() => setEventCode(generateEventCode(category))} className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-zinc-300 px-2.5 py-2 text-[11px] font-semibold hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">
                 <Sparkles className="h-3 w-3 text-emerald-500" />
-                <span>Generate</span>
+                <span>{t.generateCode}</span>
               </button>
             </div>
           </div>

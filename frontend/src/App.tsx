@@ -3,9 +3,11 @@ import { useState } from 'react'
 import { AdminPanel } from './components/AdminPanel'
 import { AuthPanel } from './components/AuthPanel'
 import { EventsDashboard } from './components/EventsDashboard'
+import { LocaleSuggestionBanner } from './components/LocaleSuggestionBanner'
 import { MyBookingsPanel } from './components/MyBookingsPanel'
 import { Navbar } from './components/Navbar'
 import { AuthProvider, useAuth } from './context/AuthContext'
+import { CurrencyProvider } from './context/CurrencyContext'
 import { I18nProvider, useI18n } from './context/I18nContext'
 import { ThemeProvider } from './context/ThemeContext'
 import type { User } from './types'
@@ -81,12 +83,15 @@ export default function App() {
   return (
     <ThemeProvider>
       <I18nProvider>
-        <AuthProvider>
-          <div className="min-h-screen bg-zinc-50 text-zinc-950 dark:bg-zinc-950 dark:text-zinc-50">
-            <Navbar />
-            <AppShell />
-          </div>
-        </AuthProvider>
+        <CurrencyProvider>
+          <AuthProvider>
+            <div className="min-h-screen bg-zinc-50 text-zinc-950 dark:bg-zinc-950 dark:text-zinc-50">
+              <Navbar />
+              <LocaleSuggestionBanner />
+              <AppShell />
+            </div>
+          </AuthProvider>
+        </CurrencyProvider>
       </I18nProvider>
     </ThemeProvider>
   )

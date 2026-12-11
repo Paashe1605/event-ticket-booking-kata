@@ -3,6 +3,8 @@ import { createPortal } from 'react-dom'
 import { Check, Copy, ExternalLink, Printer, X } from 'lucide-react'
 import { QRCodeSVG } from 'qrcode.react'
 
+import { useCurrency } from '../context/CurrencyContext'
+import { useI18n } from '../context/I18nContext'
 import type { BookingPass } from '../types'
 import { EventMediaBanner } from './EventMediaBanner'
 
@@ -12,6 +14,8 @@ interface TicketPassModalProps {
 }
 
 export function TicketPassModal({ pass, onClose }: TicketPassModalProps) {
+  const { t } = useI18n()
+  const { formatPrice } = useCurrency()
   const [copied, setCopied] = useState(false)
 
   const handleCopy = async () => {
@@ -53,7 +57,10 @@ export function TicketPassModal({ pass, onClose }: TicketPassModalProps) {
         <div className="space-y-4 p-6">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <span className="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-mono text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
+              <span
+                translate="no"
+                className="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-mono text-[11px] font-semibold text-emerald-700 dark:text-emerald-300"
+              >
                 {pass.event_code}
               </span>
               <h2 id="ticket-pass-title" className="mt-2 text-lg font-extrabold text-zinc-950 dark:text-zinc-50">
@@ -74,7 +81,7 @@ export function TicketPassModal({ pass, onClose }: TicketPassModalProps) {
               rel="noopener noreferrer"
               className="inline-flex shrink-0 items-center gap-1 font-mono text-[11px] font-semibold text-emerald-600 hover:underline dark:text-emerald-400"
             >
-              <span>Open in Google Maps</span>
+              <span>{t.openInMaps}</span>
               <ExternalLink className="h-3 w-3" />
             </a>
           </div>
@@ -86,16 +93,16 @@ export function TicketPassModal({ pass, onClose }: TicketPassModalProps) {
               <p className="truncate text-[11px] text-zinc-500">{pass.attendee_email}</p>
             </div>
             <div className="text-right">
-              <p className="text-[11px] text-zinc-500">Total Paid</p>
-              <p className="font-mono text-base font-extrabold tabular-nums text-zinc-950 dark:text-zinc-50">
-                ${Number(pass.total_price).toFixed(2)}
+              <p className="text-[11px] text-zinc-500">{t.totalPaid}</p>
+              <p translate="no" className="font-mono text-base font-extrabold tabular-nums text-zinc-950 dark:text-zinc-50">
+                {formatPrice(pass.total_price)}
               </p>
             </div>
           </div>
 
           <div className="flex flex-col items-center gap-2 rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800">
             <QRCodeSVG value={pass.pass_token} size={132} />
-            <span className="font-mono text-xs font-bold tracking-wider text-zinc-900">
+            <span translate="no" className="font-mono text-xs font-bold tracking-wider text-zinc-900">
               {pass.pass_code}
             </span>
           </div>
@@ -107,7 +114,7 @@ export function TicketPassModal({ pass, onClose }: TicketPassModalProps) {
               className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-zinc-200 px-3 py-2.5 text-xs font-semibold hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
             >
               {copied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
-              <span>{copied ? 'Copied!' : 'Copy Pass Token'}</span>
+              <span>{copied ? t.copied : t.copyPassToken}</span>
             </button>
             <button
               type="button"
@@ -115,7 +122,7 @@ export function TicketPassModal({ pass, onClose }: TicketPassModalProps) {
               className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2.5 text-xs font-semibold text-white hover:bg-emerald-500"
             >
               <Printer className="h-3.5 w-3.5" />
-              <span>Download PDF</span>
+              <span>{t.downloadPdf}</span>
             </button>
           </div>
         </div>
