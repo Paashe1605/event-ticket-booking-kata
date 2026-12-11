@@ -1,6 +1,6 @@
 from typing import Protocol
 
-from app.domain.entities import User, UserRole
+from app.domain.entities import Event, User, UserRole
 
 
 class UserRepository(Protocol):
@@ -9,6 +9,18 @@ class UserRepository(Protocol):
     def get_by_id(self, user_id: str) -> User | None: ...
 
     def add(self, user: User) -> User: ...
+
+
+class EventRepository(Protocol):
+    def get_by_id(self, event_id: str) -> Event | None: ...
+
+    def get_by_code(self, event_code: str) -> Event | None: ...
+
+    def add(self, event: Event) -> Event: ...
+
+    def update(self, event: Event) -> Event: ...
+
+    def delete(self, event_id: str) -> bool: ...
 
 
 class PasswordHasher(Protocol):

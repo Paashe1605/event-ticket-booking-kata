@@ -6,6 +6,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import Engine
 
 from app.adapters.api.auth_routes import router as auth_router
+from app.adapters.api.event_routes import router as event_router
 from app.adapters.db import models
 from app.adapters.db.database import get_engine
 from app.domain.exceptions import (
@@ -42,6 +43,7 @@ def create_app(engine: Engine | None = None) -> FastAPI:
     app = FastAPI(title="Event Ticket Booking API", lifespan=lifespan)
     _register_exception_handlers(app)
     app.include_router(auth_router)
+    app.include_router(event_router)
 
     @app.get("/api/health")
     def health_check() -> dict[str, str]:
