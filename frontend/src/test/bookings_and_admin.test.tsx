@@ -51,7 +51,7 @@ afterEach(() => {
 })
 
 describe('My Bookings & Admin Console', () => {
-  it('shows cancel only for confirmed upcoming bookings and updates status on confirm', async () => {
+  it('defaults USER to Events, hides Admin, and cancels upcoming booking', async () => {
     localStorage.setItem('token', 'jwt-user')
     const fetchMock = vi
       .fn()
@@ -63,6 +63,7 @@ describe('My Bookings & Admin Console', () => {
 
     render(<App />)
     await waitFor(() => expect(screen.getByRole('tab', { name: /my bookings/i })).toBeInTheDocument())
+    expect(screen.getByRole('tab', { name: /^events$/i })).toHaveAttribute('aria-selected', 'true')
     expect(screen.queryByRole('tab', { name: /^admin$/i })).not.toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('tab', { name: /my bookings/i }))
@@ -72,7 +73,6 @@ describe('My Bookings & Admin Console', () => {
 
     const cancelButtons = screen.getAllByRole('button', { name: /cancel booking/i })
     expect(cancelButtons).toHaveLength(1)
-
     fireEvent.click(cancelButtons[0])
     fireEvent.click(screen.getByRole('button', { name: /confirm cancel/i }))
 
@@ -85,28 +85,35 @@ describe('My Bookings & Admin Console', () => {
     expect(screen.queryByRole('button', { name: /cancel booking/i })).not.toBeInTheDocument()
   })
 
-  it('allows ADMIN to create event and displays 409 duplicate event_code error inline', async () => {
+  it('defaults ADMIN to Admin-first tab order, portals modal to body, and picks calendar date/time', async () => {
     localStorage.setItem('token', 'jwt-admin')
     const fetchMock = vi
       .fn()
       .mockResolvedValueOnce(mockJsonResponse(200, ADMIN_ACCOUNT))
       .mockResolvedValueOnce(mockJsonResponse(200, []))
-      .mockResolvedValueOnce(mockJsonResponse(200, []))
       .mockResolvedValueOnce(mockJsonResponse(409, { detail: 'Event code already exists' }))
       .mockResolvedValueOnce(mockJsonResponse(201, SAMPLE_EVENT))
     vi.stubGlobal('fetch', fetchMock)
 
-    render(<App />)
-    await waitFor(() => expect(screen.getByRole('tab', { name: /^admin$/i })).toBeInTheDocument())
-    fireEvent.click(screen.getByRole('tab', { name: /^admin$/i }))
+    const { container } = render(<App />)
     await waitFor(() => expect(screen.getByRole('button', { name: /add event/i })).toBeInTheDocument())
+
+    const tabs = screen.getAllByRole('tab')
+    expect(tabs.map((el) => el.textContent)).toEqual(['Admin', 'Events', 'My Bookings'])
+    expect(tabs[0]).toHaveAttribute('aria-selected', 'true')
 
     fireEvent.click(screen.getByRole('button', { name: /add event/i }))
     const dialog = screen.getByRole('dialog')
+    expect(container.contains(dialog)).toBe(false)
+    expect(dialog.parentElement?.parentElement).toBe(document.body)
+
     fireEvent.change(within(dialog).getByLabelText(/event code/i), { target: { value: 'CONF-01' } })
     fireEvent.change(within(dialog).getByLabelText(/^name$/i), { target: { value: 'PyConf' } })
     fireEvent.change(within(dialog).getByLabelText(/venue/i), { target: { value: 'Grand Arena' } })
-    fireEvent.change(within(dialog).getByLabelText(/date & time/i), { target: { value: '2026-12-25T18:00' } })
+    fireEvent.click(within(dialog).getByLabelText(/date & time/i))
+    fireEvent.click(within(dialog).getByRole('button', { name: '15' }))
+    fireEvent.change(within(dialog).getByLabelText(/hour/i), { target: { value: '19' } })
+    fireEvent.change(within(dialog).getByLabelText(/minute/i), { target: { value: '30' } })
     fireEvent.change(within(dialog).getByLabelText(/ticket price/i), { target: { value: '50' } })
     fireEvent.change(within(dialog).getByLabelText(/seats available/i), { target: { value: '100' } })
 
@@ -125,7 +132,6 @@ describe('My Bookings & Admin Console', () => {
     const fetchMock = vi
       .fn()
       .mockResolvedValueOnce(mockJsonResponse(200, ADMIN_ACCOUNT))
-      .mockResolvedValueOnce(mockJsonResponse(200, []))
       .mockResolvedValueOnce(mockJsonResponse(200, [SAMPLE_EVENT]))
       .mockResolvedValueOnce(mockJsonResponse(200, { ...SAMPLE_EVENT, name: 'PyConf Pro' }))
       .mockResolvedValueOnce(mockJsonResponse(200, { ...SAMPLE_EVENT, name: 'PyConf Pro', seats_available: 120 }))
@@ -134,8 +140,6 @@ describe('My Bookings & Admin Console', () => {
     vi.stubGlobal('fetch', fetchMock)
 
     render(<App />)
-    await waitFor(() => expect(screen.getByRole('tab', { name: /^admin$/i })).toBeInTheDocument())
-    fireEvent.click(screen.getByRole('tab', { name: /^admin$/i }))
     await waitFor(() => expect(screen.getByText('PyConf')).toBeInTheDocument())
 
     fireEvent.click(screen.getByRole('button', { name: /edit/i }))
