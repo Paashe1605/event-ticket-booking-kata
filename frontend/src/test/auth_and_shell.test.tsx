@@ -95,11 +95,16 @@ describe('Auth & Shell Foundation', () => {
     expect(document.documentElement.classList.contains('dark')).toBe(true)
     expect(localStorage.getItem('theme')).toBe('dark')
 
-    fireEvent.click(screen.getByRole('button', { name: 'हिं' }))
+    fireEvent.click(screen.getByRole('button', { name: /language/i }))
+    fireEvent.click(screen.getByRole('option', { name: /हिन्दी/i }))
     expect(screen.getByRole('heading', { name: /साइन इन/i })).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'ગુજ' }))
+
+    fireEvent.click(screen.getByRole('button', { name: /language/i }))
+    fireEvent.click(screen.getByRole('option', { name: /ગુજરાતી/i }))
     expect(screen.getByRole('heading', { name: /સાઇન ઇન/i })).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'ES' }))
+
+    fireEvent.click(screen.getByRole('button', { name: /language/i }))
+    fireEvent.click(screen.getByRole('option', { name: /español/i }))
     expect(screen.getByRole('heading', { name: /iniciar sesión/i })).toBeInTheDocument()
     expect(localStorage.getItem('lang')).toBe('es')
   })
