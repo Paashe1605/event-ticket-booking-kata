@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, status
 from pydantic import BaseModel, EmailStr
@@ -52,7 +53,7 @@ class TokenResponse(BaseModel):
 )
 def register(
     payload: RegisterRequest,
-    auth_service: AuthService = Depends(get_auth_service),
+    auth_service: Annotated[AuthService, Depends(get_auth_service)],
 ) -> UserResponse:
     user = auth_service.register(payload.name, payload.email, payload.password)
     return UserResponse.from_domain(user)
@@ -61,12 +62,14 @@ def register(
 @router.post("/login", response_model=TokenResponse)
 def login(
     payload: LoginRequest,
-    auth_service: AuthService = Depends(get_auth_service),
+    auth_service: Annotated[AuthService, Depends(get_auth_service)],
 ) -> TokenResponse:
     token, user = auth_service.login(payload.email, payload.password)
     return TokenResponse(access_token=token, user=UserResponse.from_domain(user))
 
 
 @router.get("/me", response_model=UserResponse)
-def get_me(current_user: User = Depends(get_current_user)) -> UserResponse:
+def get_me(
+    current_user: Annotated[User, Depends(get_current_user)],
+) -> UserResponse:
     return UserResponse.from_domain(current_user)

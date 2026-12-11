@@ -1,5 +1,6 @@
-from datetime import UTC, datetime
 import uuid
+from datetime import UTC, datetime
+from typing import Annotated
 
 from fastapi import Depends
 from fastapi.testclient import TestClient
@@ -102,7 +103,7 @@ def test_require_admin_rejects_user_and_allows_admin(
     client: TestClient, db_session: Session
 ) -> None:
     @client.app.get("/api/test-admin")  # type: ignore[union-attr]
-    def admin_probe(_: User = Depends(require_admin)) -> dict[str, str]:
+    def admin_probe(_: Annotated[User, Depends(require_admin)]) -> dict[str, str]:
         return {"ok": "admin"}
 
     _register(client, email="user@example.com")

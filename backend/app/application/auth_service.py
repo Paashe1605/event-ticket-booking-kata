@@ -1,5 +1,5 @@
-from datetime import UTC, datetime
 import uuid
+from datetime import UTC, datetime
 
 from app.application.ports import PasswordHasher, TokenService, UserRepository
 from app.domain.entities import User, UserRole

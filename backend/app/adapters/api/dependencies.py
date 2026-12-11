@@ -1,3 +1,5 @@
+from typing import Annotated
+
 from fastapi import Depends
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
@@ -14,27 +16,27 @@ from app.domain.exceptions import AuthenticationError, AuthorizationError
 bearer_scheme = HTTPBearer(auto_error=False)
 
 
-def get_user_repo(db: Session = Depends(get_db)) -> UserRepository:
+def get_user_repo(db: Annotated[Session, Depends(get_db)]) -> UserRepository:
     return SqlAlchemyUserRepository(db)
 
 
 def get_token_service(
-    settings: Settings = Depends(get_settings),
+    settings: Annotated[Settings, Depends(get_settings)],
 ) -> JwtTokenService:
     return JwtTokenService(settings.jwt_secret_key, settings.jwt_expire_minutes)
 
 
 def get_auth_service(
-    user_repo: UserRepository = Depends(get_user_repo),
-    token_service: JwtTokenService = Depends(get_token_service),
+    user_repo: Annotated[UserRepository, Depends(get_user_repo)],
+    token_service: Annotated[JwtTokenService, Depends(get_token_service)],
 ) -> AuthService:
     return AuthService(user_repo, Argon2PasswordHasher(), token_service)
 
 
 def get_current_user(
-    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
-    token_service: JwtTokenService = Depends(get_token_service),
-    user_repo: UserRepository = Depends(get_user_repo),
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer_scheme)],
+    token_service: Annotated[JwtTokenService, Depends(get_token_service)],
+    user_repo: Annotated[UserRepository, Depends(get_user_repo)],
 ) -> User:
     if credentials is None:
         raise AuthenticationError("Not authenticated")
@@ -45,7 +47,7 @@ def get_current_user(
     return user
 
 
-def require_admin(current_user: User = Depends(get_current_user)) -> User:
+def require_admin(current_user: Annotated[User, Depends(get_current_user)]) -> User:
     if current_user.role is not UserRole.ADMIN:
         raise AuthorizationError("Admin access required")
     return current_user
