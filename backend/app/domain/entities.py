@@ -11,6 +11,11 @@ class UserRole(StrEnum):
     ADMIN = "ADMIN"
 
 
+class BookingStatus(StrEnum):
+    CONFIRMED = "confirmed"
+    CANCELLED = "cancelled"
+
+
 @dataclass(frozen=True, slots=True)
 class User:
     id: str
@@ -33,6 +38,17 @@ class Event:
     seats_available: int
 
 
+@dataclass(frozen=True, slots=True)
+class Booking:
+    id: str
+    user_id: str
+    event_id: str
+    tickets: int
+    total_price: Decimal
+    booked_at: datetime
+    status: BookingStatus
+
+
 def _require_text(value: str, field_name: str) -> str:
     cleaned = value.strip()
     if not cleaned:
@@ -51,6 +67,16 @@ def validate_pagination(limit: int, offset: int) -> None:
         raise ValidationError("limit must be between 1 and 100")
     if isinstance(offset, bool) or offset < 0:
         raise ValidationError("offset must be zero or greater")
+
+
+def validate_positive_whole_int(value: int, field_name: str) -> int:
+    if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+        raise ValidationError(f"{field_name} must be an integer of at least 1")
+    return value
+
+
+def calculate_booking_total(ticket_price: Decimal, tickets: int) -> Decimal:
+    return (ticket_price * tickets).quantize(Decimal("0.01"))
 
 
 def _validate_price_range(

@@ -1,7 +1,8 @@
 from collections.abc import Generator
 from functools import lru_cache
+from typing import Any
 
-from sqlalchemy import Engine, create_engine
+from sqlalchemy import Engine, create_engine, event
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from app.config import get_settings
@@ -11,13 +12,25 @@ class Base(DeclarativeBase):
     pass
 
 
+def _configure_sqlite(engine: Engine) -> None:
+    @event.listens_for(engine, "connect")
+    def _set_sqlite_pragmas(dbapi_connection: Any, _: Any) -> None:
+        cursor = dbapi_connection.cursor()
+        cursor.execute("PRAGMA journal_mode=WAL")
+        cursor.execute("PRAGMA busy_timeout=30000")
+        cursor.execute("PRAGMA foreign_keys=ON")
+        cursor.close()
+
+
 def create_db_engine(database_url: str) -> Engine:
+    is_sqlite = database_url.startswith("sqlite")
     connect_args = (
-        {"check_same_thread": False}
-        if database_url.startswith("sqlite")
-        else {}
+        {"check_same_thread": False, "timeout": 30} if is_sqlite else {}
     )
-    return create_engine(database_url, connect_args=connect_args)
+    engine = create_engine(database_url, connect_args=connect_args)
+    if is_sqlite:
+        _configure_sqlite(engine)
+    return engine
 
 
 def create_session_factory(engine: Engine) -> sessionmaker[Session]:

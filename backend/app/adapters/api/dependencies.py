@@ -5,13 +5,15 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
 from app.adapters.clock import SystemClock
+from app.adapters.db.booking_repository import SqlAlchemyBookingRepository
 from app.adapters.db.database import get_db
 from app.adapters.db.event_repository import SqlAlchemyEventRepository
 from app.adapters.db.user_repository import SqlAlchemyUserRepository
 from app.adapters.security import Argon2PasswordHasher, JwtTokenService
 from app.application.auth_service import AuthService
+from app.application.booking_service import BookingService
 from app.application.event_service import EventService
-from app.application.ports import EventRepository, UserRepository
+from app.application.ports import BookingRepository, EventRepository, UserRepository
 from app.config import Settings, get_settings
 from app.domain.entities import User, UserRole
 from app.domain.exceptions import AuthenticationError, AuthorizationError
@@ -25,6 +27,10 @@ def get_user_repo(db: Annotated[Session, Depends(get_db)]) -> UserRepository:
 
 def get_event_repo(db: Annotated[Session, Depends(get_db)]) -> EventRepository:
     return SqlAlchemyEventRepository(db)
+
+
+def get_booking_repo(db: Annotated[Session, Depends(get_db)]) -> BookingRepository:
+    return SqlAlchemyBookingRepository(db)
 
 
 def get_token_service(
@@ -44,6 +50,13 @@ def get_event_service(
     event_repo: Annotated[EventRepository, Depends(get_event_repo)],
 ) -> EventService:
     return EventService(event_repo, SystemClock())
+
+
+def get_booking_service(
+    event_repo: Annotated[EventRepository, Depends(get_event_repo)],
+    booking_repo: Annotated[BookingRepository, Depends(get_booking_repo)],
+) -> BookingService:
+    return BookingService(event_repo, booking_repo, SystemClock())
 
 
 def get_current_user(

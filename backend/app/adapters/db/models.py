@@ -1,11 +1,11 @@
 from datetime import UTC, datetime
 from decimal import Decimal
 
-from sqlalchemy import DateTime, Integer, Numeric, String
+from sqlalchemy import DateTime, ForeignKey, Integer, Numeric, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.adapters.db.database import Base
-from app.domain.entities import Event, User, UserRole
+from app.domain.entities import Booking, BookingStatus, Event, User, UserRole
 
 
 def _ensure_utc(dt: datetime) -> datetime:
@@ -67,4 +67,35 @@ class EventModel(Base):
             event_datetime=_ensure_utc(self.event_datetime),
             ticket_price=Decimal(self.ticket_price).quantize(Decimal("0.01")),
             seats_available=self.seats_available,
+        )
+
+
+class BookingModel(Base):
+    __tablename__ = "bookings"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    user_id: Mapped[str] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    event_id: Mapped[str] = mapped_column(
+        ForeignKey("events.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    tickets: Mapped[int] = mapped_column(Integer, nullable=False)
+    total_price: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False)
+    booked_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False
+    )
+    status: Mapped[str] = mapped_column(
+        String(20), nullable=False, default=BookingStatus.CONFIRMED.value
+    )
+
+    def to_domain(self) -> Booking:
+        return Booking(
+            id=self.id,
+            user_id=self.user_id,
+            event_id=self.event_id,
+            tickets=self.tickets,
+            total_price=Decimal(self.total_price).quantize(Decimal("0.01")),
+            booked_at=_ensure_utc(self.booked_at),
+            status=BookingStatus(self.status),
         )
