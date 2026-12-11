@@ -1,6 +1,11 @@
+from datetime import datetime
 from typing import Protocol
 
-from app.domain.entities import Event, User, UserRole
+from app.domain.entities import Event, EventSearchFilter, User, UserRole
+
+
+class Clock(Protocol):
+    def now(self) -> datetime: ...
 
 
 class UserRepository(Protocol):
@@ -21,6 +26,12 @@ class EventRepository(Protocol):
     def update(self, event: Event) -> Event: ...
 
     def delete(self, event_id: str) -> bool: ...
+
+    def list_upcoming(
+        self, now: datetime, limit: int, offset: int
+    ) -> list[Event]: ...
+
+    def search(self, filters: EventSearchFilter) -> list[Event]: ...
 
 
 class PasswordHasher(Protocol):

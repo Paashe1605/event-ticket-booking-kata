@@ -1,10 +1,34 @@
-from sqlalchemy import select
+from datetime import datetime
+
+from sqlalchemy import Select, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.adapters.db.models import EventModel
-from app.domain.entities import Event
+from app.domain.entities import Event, EventSearchFilter
 from app.domain.exceptions import ConflictError, NotFoundError
+
+
+def _apply_search_filters(
+    stmt: Select[tuple[EventModel]], filters: EventSearchFilter
+) -> Select[tuple[EventModel]]:
+    if filters.name:
+        stmt = stmt.where(EventModel.name.ilike(f"%{filters.name}%"))
+    if filters.venue:
+        stmt = stmt.where(EventModel.venue.ilike(f"%{filters.venue}%"))
+    if filters.category:
+        stmt = stmt.where(
+            func.lower(EventModel.category) == filters.category.lower()
+        )
+    if filters.date_from is not None:
+        stmt = stmt.where(EventModel.event_datetime >= filters.date_from)
+    if filters.date_to is not None:
+        stmt = stmt.where(EventModel.event_datetime <= filters.date_to)
+    if filters.min_price is not None:
+        stmt = stmt.where(EventModel.ticket_price >= filters.min_price)
+    if filters.max_price is not None:
+        stmt = stmt.where(EventModel.ticket_price <= filters.max_price)
+    return stmt
 
 
 class SqlAlchemyEventRepository:
@@ -54,6 +78,27 @@ class SqlAlchemyEventRepository:
         self._session.delete(model)
         self._session.commit()
         return True
+
+    def list_upcoming(
+        self, now: datetime, limit: int, offset: int
+    ) -> list[Event]:
+        stmt = (
+            select(EventModel)
+            .where(EventModel.event_datetime > now)
+            .order_by(EventModel.event_datetime.asc(), EventModel.id.asc())
+            .offset(offset)
+            .limit(limit)
+        )
+        return [model.to_domain() for model in self._session.scalars(stmt)]
+
+    def search(self, filters: EventSearchFilter) -> list[Event]:
+        stmt = _apply_search_filters(select(EventModel), filters)
+        stmt = (
+            stmt.order_by(EventModel.event_datetime.asc(), EventModel.id.asc())
+            .offset(filters.offset)
+            .limit(filters.limit)
+        )
+        return [model.to_domain() for model in self._session.scalars(stmt)]
 
     def _commit_model(self, model: EventModel) -> Event:
         try:

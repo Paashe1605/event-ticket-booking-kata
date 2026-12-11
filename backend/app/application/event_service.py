@@ -1,15 +1,28 @@
 import uuid
-from datetime import datetime
+from datetime import UTC, datetime
 from decimal import Decimal
 
-from app.application.ports import EventRepository
-from app.domain.entities import Event, create_validated_event
+from app.application.ports import Clock, EventRepository
+from app.domain.entities import (
+    Event,
+    EventSearchFilter,
+    create_validated_event,
+    validate_pagination,
+)
 from app.domain.exceptions import ConflictError, NotFoundError
 
 
+class _UtcClock:
+    def now(self) -> datetime:
+        return datetime.now(UTC)
+
+
 class EventService:
-    def __init__(self, event_repo: EventRepository) -> None:
+    def __init__(
+        self, event_repo: EventRepository, clock: Clock | None = None
+    ) -> None:
         self._event_repo = event_repo
+        self._clock = clock or _UtcClock()
 
     def create_event(
         self,
@@ -66,3 +79,10 @@ class EventService:
     def delete_event(self, event_id: str) -> None:
         if not self._event_repo.delete(event_id):
             raise NotFoundError("Event not found")
+
+    def list_upcoming_events(self, limit: int = 50, offset: int = 0) -> list[Event]:
+        validate_pagination(limit, offset)
+        return self._event_repo.list_upcoming(self._clock.now(), limit, offset)
+
+    def search_events(self, filters: EventSearchFilter) -> list[Event]:
+        return self._event_repo.search(filters)

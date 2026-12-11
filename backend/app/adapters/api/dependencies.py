@@ -4,6 +4,7 @@ from fastapi import Depends
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
+from app.adapters.clock import SystemClock
 from app.adapters.db.database import get_db
 from app.adapters.db.event_repository import SqlAlchemyEventRepository
 from app.adapters.db.user_repository import SqlAlchemyUserRepository
@@ -42,7 +43,7 @@ def get_auth_service(
 def get_event_service(
     event_repo: Annotated[EventRepository, Depends(get_event_repo)],
 ) -> EventService:
-    return EventService(event_repo)
+    return EventService(event_repo, SystemClock())
 
 
 def get_current_user(

@@ -40,10 +40,55 @@ def _require_text(value: str, field_name: str) -> str:
     return cleaned
 
 
-def _normalize_utc(value: datetime) -> datetime:
+def _normalize_utc(value: datetime, field_name: str = "event_datetime") -> datetime:
     if value.tzinfo is None or value.utcoffset() is None:
-        raise ValidationError("event_datetime must be timezone-aware")
+        raise ValidationError(f"{field_name} must be timezone-aware")
     return value.astimezone(UTC)
+
+
+def validate_pagination(limit: int, offset: int) -> None:
+    if isinstance(limit, bool) or limit < 1 or limit > 100:
+        raise ValidationError("limit must be between 1 and 100")
+    if isinstance(offset, bool) or offset < 0:
+        raise ValidationError("offset must be zero or greater")
+
+
+def _validate_price_range(
+    min_price: Decimal | None, max_price: Decimal | None
+) -> None:
+    if min_price is not None and (not min_price.is_finite() or min_price < Decimal(0)):
+        raise ValidationError("min_price must be zero or greater")
+    if max_price is not None and (not max_price.is_finite() or max_price < Decimal(0)):
+        raise ValidationError("max_price must be zero or greater")
+    if min_price is not None and max_price is not None and min_price > max_price:
+        raise ValidationError("min_price cannot exceed max_price")
+
+
+@dataclass(frozen=True, slots=True)
+class EventSearchFilter:
+    name: str | None = None
+    venue: str | None = None
+    category: str | None = None
+    date_from: datetime | None = None
+    date_to: datetime | None = None
+    min_price: Decimal | None = None
+    max_price: Decimal | None = None
+    limit: int = 50
+    offset: int = 0
+
+    def __post_init__(self) -> None:
+        for attr in ("name", "venue", "category"):
+            val = getattr(self, attr)
+            if val is not None:
+                object.__setattr__(self, attr, val.strip() or None)
+        if self.date_from is not None:
+            object.__setattr__(self, "date_from", _normalize_utc(self.date_from, "date_from"))
+        if self.date_to is not None:
+            object.__setattr__(self, "date_to", _normalize_utc(self.date_to, "date_to"))
+        if self.date_from is not None and self.date_to is not None and self.date_from > self.date_to:
+            raise ValidationError("date_from cannot be after date_to")
+        _validate_price_range(self.min_price, self.max_price)
+        validate_pagination(self.limit, self.offset)
 
 
 def create_validated_event(

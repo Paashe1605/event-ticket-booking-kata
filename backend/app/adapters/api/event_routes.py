@@ -5,9 +5,13 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Response, status
 from pydantic import BaseModel
 
-from app.adapters.api.dependencies import get_event_service, require_admin
+from app.adapters.api.dependencies import (
+    get_current_user,
+    get_event_service,
+    require_admin,
+)
 from app.application.event_service import EventService
-from app.domain.entities import Event, User
+from app.domain.entities import Event, EventSearchFilter, User
 
 router = APIRouter(prefix="/api/events", tags=["events"])
 
@@ -44,6 +48,51 @@ class EventResponse(BaseModel):
             ticket_price=event.ticket_price,
             seats_available=event.seats_available,
         )
+
+
+def _build_search_filter(
+    name: str | None = None,
+    venue: str | None = None,
+    category: str | None = None,
+    date_from: datetime | None = None,
+    date_to: datetime | None = None,
+    min_price: Decimal | None = None,
+    max_price: Decimal | None = None,
+    limit: int = 50,
+    offset: int = 0,
+) -> EventSearchFilter:
+    return EventSearchFilter(
+        name=name,
+        venue=venue,
+        category=category,
+        date_from=date_from,
+        date_to=date_to,
+        min_price=min_price,
+        max_price=max_price,
+        limit=limit,
+        offset=offset,
+    )
+
+
+@router.get("", response_model=list[EventResponse])
+def list_upcoming_events(
+    _: Annotated[User, Depends(get_current_user)],
+    event_service: Annotated[EventService, Depends(get_event_service)],
+    limit: int = 50,
+    offset: int = 0,
+) -> list[EventResponse]:
+    events = event_service.list_upcoming_events(limit=limit, offset=offset)
+    return [EventResponse.from_domain(e) for e in events]
+
+
+@router.get("/search", response_model=list[EventResponse])
+def search_events(
+    _: Annotated[User, Depends(get_current_user)],
+    filters: Annotated[EventSearchFilter, Depends(_build_search_filter)],
+    event_service: Annotated[EventService, Depends(get_event_service)],
+) -> list[EventResponse]:
+    events = event_service.search_events(filters)
+    return [EventResponse.from_domain(e) for e in events]
 
 
 @router.post("", response_model=EventResponse, status_code=status.HTTP_201_CREATED)
