@@ -7,6 +7,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import Engine
 
 from app.adapters.api.admin_routes import router as admin_router
+from app.adapters.api.assistant_routes import router as assistant_router
 from app.adapters.api.auth_routes import router as auth_router
 from app.adapters.api.booking_routes import router as booking_router
 from app.adapters.api.event_routes import router as event_router
@@ -61,6 +62,7 @@ def create_app(engine: Engine | None = None) -> FastAPI:
     app.include_router(booking_router)
     app.include_router(pass_router)
     app.include_router(admin_router)
+    app.include_router(assistant_router)
 
     @app.get("/api/health")
     def health_check() -> dict[str, str]:

@@ -2,6 +2,7 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Any, Protocol
 
+from app.domain.assistant_entities import AssistantReply
 from app.domain.entities import (
     Booking,
     BookingWithEvent,
@@ -61,3 +62,7 @@ class TokenService(Protocol):
 class PassSigner(Protocol):
     def sign_pass(self, booking_id: str, event_id: str, user_id: str, tickets: int) -> str: ...
     def verify_pass_token(self, token: str) -> dict[str, Any] | None: ...
+
+
+class AssistantPort(Protocol):
+    def chat(self, user: User, message: str, lang_hint: str = "en") -> AssistantReply: ...

@@ -26,6 +26,7 @@ from app.application.ports import (
     EventRepository,
     UserRepository,
 )
+from app.application.tixie_service import TixieService
 from app.config import Settings, get_settings
 from app.domain.entities import User, UserRole
 from app.domain.exceptions import AuthenticationError, AuthorizationError
@@ -95,6 +96,14 @@ def get_admin_service(
     admin_repo: Annotated[AdminRepository, Depends(get_admin_repo)],
 ) -> AdminService:
     return AdminService(event_repo, admin_repo, SystemClock())
+
+
+def get_tixie_service(
+    event_repo: Annotated[EventRepository, Depends(get_event_repo)],
+    booking_repo: Annotated[BookingRepository, Depends(get_booking_repo)],
+    admin_repo: Annotated[AdminRepository, Depends(get_admin_repo)],
+) -> TixieService:
+    return TixieService(event_repo, booking_repo, admin_repo, SystemClock())
 
 
 def get_current_user(

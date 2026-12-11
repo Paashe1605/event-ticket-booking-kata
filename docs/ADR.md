@@ -29,3 +29,10 @@
 - **Decision**: Implement a typed React Context dictionary (~60 lines) and Tailwind `dark:` class toggle persisted in `localStorage`.
 - **Rejected**: Heavy i18n frameworks (`i18next` + loader plugins) unnecessary for a focused SPA.
 - **Consequences**: Fast bundle, zero extra dependencies, 100% type-safe translation keys.
+
+
+## ADR-006: Deterministic-First Grounded Concierge (`Tixie` via `AssistantPort`)
+
+- **Context**: Users and Admins benefit from natural-language assistance for discovering events, preparing bookings, checking passes, and drafting events or viewing analytics—without hallucinated seat counts, external API fragility, or unconfirmed DB mutations.
+- **Decision**: Define `AssistantPort` in the application layer and implement `TixieService` as a zero-external-API, deterministic engine backed strictly by `EventRepository`, `BookingRepository`, `AdminRepository`, and `Clock`. Mutating actions (`book_tickets`, `prefill_event`) return structured Human-in-the-Loop action cards requiring explicit user confirmation via existing transactional endpoints.
+- **Consequences**: Zero-crash reliability, strict RBAC enforcement before querying admin data, 100% grounded responses, and clean future swappability behind `AssistantPort`.
