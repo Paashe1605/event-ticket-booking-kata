@@ -56,7 +56,7 @@ def create_validated_event(
     ticket_price: Decimal,
     seats_available: int,
 ) -> Event:
-    if not ticket_price.is_finite() or ticket_price < Decimal("0"):
+    if not ticket_price.is_finite() or ticket_price < Decimal(0):
         raise ValidationError("ticket_price must be zero or greater")
     if isinstance(seats_available, bool) or seats_available < 0:
         raise ValidationError("seats_available must be zero or greater")

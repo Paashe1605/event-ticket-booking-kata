@@ -106,7 +106,7 @@ def test_update_event_allows_same_code_and_rejects_collision() -> None:
         venue="Hall B",
         category="conference",
         event_datetime=_future_dt(),
-        ticket_price=Decimal("75"),
+        ticket_price=Decimal(75),
         seats_available=50,
     )
     assert updated.event_code == "CONF-01"
@@ -121,7 +121,7 @@ def test_update_event_allows_same_code_and_rejects_collision() -> None:
             venue="Hall B",
             category="conference",
             event_datetime=_future_dt(),
-            ticket_price=Decimal("75"),
+            ticket_price=Decimal(75),
             seats_available=50,
         )
 
@@ -137,7 +137,7 @@ def test_update_and_delete_missing_event_raise_not_found() -> None:
             venue="Nowhere",
             category="conference",
             event_datetime=_future_dt(),
-            ticket_price=Decimal("10"),
+            ticket_price=Decimal(10),
             seats_available=10,
         )
     with pytest.raises(NotFoundError):
