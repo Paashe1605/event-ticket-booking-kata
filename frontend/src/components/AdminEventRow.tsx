@@ -49,8 +49,8 @@ export function AdminEventRow({
   }
 
   return (
-    <div className="flex flex-col justify-between gap-4 rounded-2xl border border-zinc-200 bg-white p-4 sm:flex-row sm:items-center dark:border-zinc-800 dark:bg-zinc-900">
-      <div className="space-y-1">
+    <div className="flex flex-col justify-between gap-4 rounded-2xl border border-zinc-200 bg-white p-4 lg:flex-row lg:items-center dark:border-zinc-800 dark:bg-zinc-900">
+      <div className="min-w-0 space-y-1">
         <div className="flex flex-wrap items-center gap-2">
           <span
             translate="no"
@@ -69,8 +69,8 @@ export function AdminEventRow({
             {event.seats_available} {t.seatsLeft}
           </span>
         </div>
-        <h3 className="text-sm font-bold text-zinc-950 dark:text-zinc-50">{event.name}</h3>
-        <p className="text-xs text-zinc-500">
+        <h3 className="break-words text-sm font-bold text-zinc-950 dark:text-zinc-50">{event.name}</h3>
+        <p className="break-words text-xs text-zinc-500">
           {event.venue} · {new Date(event.event_datetime).toLocaleString()}
         </p>
       </div>

@@ -26,14 +26,14 @@ export function AdminAnalyticsStrip({ analytics }: { analytics: AdminAnalytics |
   ]
 
   return (
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       {cards.map(({ icon: Icon, label, value, sub }) => (
-        <div key={label} className="rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
-          <div className="flex items-center justify-between text-zinc-500 dark:text-zinc-400">
-            <span className="text-[11px] font-semibold uppercase tracking-wider">{label}</span>
-            <Icon className="h-4 w-4 text-emerald-500" />
+        <div key={label} className="min-w-0 rounded-2xl border border-zinc-200 bg-white p-3.5 sm:p-4 dark:border-zinc-800 dark:bg-zinc-900">
+          <div className="flex items-center justify-between gap-2 text-zinc-500 dark:text-zinc-400">
+            <span className="truncate text-[11px] font-semibold uppercase tracking-wider">{label}</span>
+            <Icon className="h-4 w-4 shrink-0 text-emerald-500" />
           </div>
-          <p className="mt-1.5 font-mono text-xl font-extrabold tabular-nums text-zinc-950 dark:text-zinc-50">
+          <p className="mt-1.5 truncate font-mono text-lg font-extrabold tabular-nums text-zinc-950 sm:text-xl dark:text-zinc-50">
             {value}
           </p>
           <p className="mt-0.5 truncate text-[11px] text-zinc-500">{sub}</p>

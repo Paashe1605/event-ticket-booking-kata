@@ -53,9 +53,9 @@ export function TixieWidget({ userRole, onBookingConfirmed, onPrefillEvent, onNa
   }
 
   return createPortal(
-    <div className="no-print fixed right-4 bottom-4 z-40 flex flex-col items-end gap-2 sm:right-6 sm:bottom-6">
+    <div className="no-print fixed right-3 bottom-3 z-40 flex flex-col items-end gap-2 sm:right-6 sm:bottom-6">
       {open && (
-        <section aria-label="Tixie Concierge" className="animate-fade-in flex h-[28rem] w-[calc(100vw-2rem)] max-w-sm flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-800 dark:bg-zinc-900">
+        <section aria-label="Tixie Concierge" className="animate-fade-in flex h-[28rem] max-h-[calc(100vh-5.5rem)] w-[calc(100vw-1.5rem)] max-w-sm flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-800 dark:bg-zinc-900">
           <header className="flex items-start justify-between border-b border-zinc-200 bg-zinc-50 px-4 py-3 dark:border-zinc-800 dark:bg-zinc-950">
             <div>
               <div className="flex items-center gap-1.5">

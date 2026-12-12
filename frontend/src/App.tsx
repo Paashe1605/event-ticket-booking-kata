@@ -1,6 +1,7 @@
 import { useState } from 'react'
 
 import { AdminPanel } from './components/AdminPanel'
+import { AmbientBackdrop } from './components/AmbientBackdrop'
 import { AuthPanel } from './components/AuthPanel'
 import { EventFormModal } from './components/EventFormModal'
 import { EventsDashboard } from './components/EventsDashboard'
@@ -35,12 +36,15 @@ function AuthenticatedWorkspace({ user }: { user: User }) {
       ]
 
   return (
-    <main className="animate-fade-in mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <main className="animate-fade-in mx-auto max-w-6xl space-y-6 px-3 py-6 sm:px-6 sm:py-8">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="text-xl font-extrabold tracking-tight text-zinc-950 dark:text-zinc-50">
           {tabs.find((item) => item.id === tab)?.label}
         </h1>
-        <nav role="tablist" className="flex items-center gap-1 rounded-xl border border-zinc-200 bg-white p-1 font-mono text-xs dark:border-zinc-800 dark:bg-zinc-900">
+        <nav
+          role="tablist"
+          className="flex w-full items-center gap-1 overflow-x-auto rounded-xl border border-zinc-200 bg-white p-1 font-mono text-xs sm:w-auto dark:border-zinc-800 dark:bg-zinc-900"
+        >
           {tabs.map((item) => (
             <button
               key={item.id}
@@ -48,7 +52,7 @@ function AuthenticatedWorkspace({ user }: { user: User }) {
               role="tab"
               aria-selected={tab === item.id}
               onClick={() => setTab(item.id)}
-              className={`rounded-lg px-3 py-1.5 font-semibold transition-colors ${
+              className={`flex-1 whitespace-nowrap rounded-lg px-3 py-1.5 font-semibold transition-colors sm:flex-initial ${
                 tab === item.id
                   ? 'bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950'
                   : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100'
@@ -113,7 +117,8 @@ export default function App() {
       <I18nProvider>
         <CurrencyProvider>
           <AuthProvider>
-            <div className="min-h-screen bg-zinc-50 text-zinc-950 dark:bg-zinc-950 dark:text-zinc-50">
+            <div className="relative min-h-screen text-zinc-950 dark:text-zinc-50">
+              <AmbientBackdrop />
               <Navbar />
               <LocaleSuggestionBanner />
               <AppShell />

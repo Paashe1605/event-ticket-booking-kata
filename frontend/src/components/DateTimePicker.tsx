@@ -66,7 +66,7 @@ export function DateTimePicker({ id, value, onChange }: DateTimePickerProps) {
       </button>
 
       {open && (
-        <div className="mt-2 rounded-xl border border-zinc-200 bg-zinc-50 p-3 dark:border-zinc-700 dark:bg-zinc-950">
+        <div className="mt-2 max-w-full overflow-x-auto rounded-xl border border-zinc-200 bg-zinc-50 p-3 dark:border-zinc-700 dark:bg-zinc-950">
           <div className="flex items-center justify-between">
             <button type="button" aria-label="Previous month" onClick={() => shiftMonth(-1)} className="rounded-lg p-1 hover:bg-zinc-200 dark:hover:bg-zinc-800">
               <ChevronLeft className="h-4 w-4" />

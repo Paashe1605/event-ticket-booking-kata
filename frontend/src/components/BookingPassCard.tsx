@@ -33,7 +33,7 @@ export function BookingPassCard({
   const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(b.event_venue)}`
 
   return (
-    <article className="flex flex-col justify-between overflow-hidden rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+    <article className="animate-card-enter flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
       <div>
         <EventMediaBanner
           category={b.event_category}
@@ -42,7 +42,7 @@ export function BookingPassCard({
           logoUrl={b.logo_url}
         />
         <div className="p-5">
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <span
               translate="no"
               className="rounded-md border border-zinc-200 bg-zinc-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
@@ -59,10 +59,10 @@ export function BookingPassCard({
               {b.status === 'confirmed' ? t.statusConfirmed : t.statusCancelled}
             </span>
           </div>
-          <h3 className="mt-3 text-base font-bold text-zinc-950 dark:text-zinc-50">{b.event_name}</h3>
+          <h3 className="mt-3 break-words text-base font-bold text-zinc-950 dark:text-zinc-50">{b.event_name}</h3>
           <div className="mt-2 space-y-1 text-xs text-zinc-600 dark:text-zinc-400">
-            <div className="flex items-center justify-between gap-2">
-              <p className="flex items-center gap-1.5"><MapPin className="h-3.5 w-3.5" /><span>{b.event_venue}</span></p>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="flex min-w-0 items-center gap-1.5"><MapPin className="h-3.5 w-3.5 shrink-0" /><span className="break-words">{b.event_venue}</span></p>
               <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-emerald-600 hover:underline dark:text-emerald-400">
                 <span>Maps</span><ExternalLink className="h-3 w-3" />
               </a>

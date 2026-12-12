@@ -50,7 +50,11 @@ export function AuthHero() {
           {t.heroSubtitle}
         </p>
 
-        <div className="animate-float-gentle mt-6 max-w-md rounded-xl border border-zinc-200/90 bg-white/95 p-4 shadow-sm backdrop-blur-sm dark:border-zinc-800 dark:bg-zinc-950/90">
+        <div className="animate-float-gentle relative mt-6 max-w-md overflow-hidden rounded-xl border border-zinc-200/90 bg-white/95 p-4 shadow-sm backdrop-blur-sm dark:border-zinc-800 dark:bg-zinc-950/90">
+          <div
+            aria-hidden="true"
+            className="animate-scan-sweep pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-emerald-400/15 to-transparent"
+          />
           <div className="flex items-start justify-between gap-3">
             <div>
               <div className="flex items-center gap-2">

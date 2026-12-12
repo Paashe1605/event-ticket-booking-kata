@@ -57,23 +57,23 @@ export function AuthPanel() {
   }
 
   return (
-    <section className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-8 sm:px-6 lg:grid-cols-12 lg:items-center lg:py-14">
+    <section className="mx-auto grid w-full max-w-6xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-12 lg:items-center lg:gap-8 lg:py-14">
+      <div
+        data-testid="mobile-hero-strip"
+        className="mx-auto w-full max-w-md rounded-2xl border border-zinc-200 bg-white/90 px-4 py-3 lg:hidden dark:border-zinc-800 dark:bg-zinc-900/90"
+      >
+        <span className="inline-block rounded border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-emerald-700 dark:text-emerald-300">
+          {t.heroBadge}
+        </span>
+        <p className="mt-1.5 text-sm font-bold tracking-tight text-zinc-950 dark:text-zinc-50">
+          {t.heroTitle}
+        </p>
+      </div>
       <AuthHero />
       <div className="animate-fade-in mx-auto w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-6 shadow-xs sm:p-8 lg:col-span-5 dark:border-zinc-800 dark:bg-zinc-900">
         <div role="tablist" className="grid grid-cols-2 rounded-xl border border-zinc-200 bg-zinc-100 p-1 dark:border-zinc-800 dark:bg-zinc-950">
           {(['login', 'register'] as const).map((tab) => (
-            <button
-              key={tab}
-              type="button"
-              role="tab"
-              aria-selected={mode === tab}
-              onClick={() => switchMode(tab)}
-              className={`rounded-lg py-2 text-xs font-semibold transition-colors ${
-                mode === tab
-                  ? 'bg-white text-zinc-950 shadow-xs dark:bg-zinc-800 dark:text-zinc-50'
-                  : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'
-              }`}
-            >
+            <button key={tab} type="button" role="tab" aria-selected={mode === tab} onClick={() => switchMode(tab)} className={`rounded-lg py-2 text-xs font-semibold transition-colors ${mode === tab ? 'bg-white text-zinc-950 shadow-xs dark:bg-zinc-800 dark:text-zinc-50' : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'}`}>
               {tab === 'login' ? t.signIn : t.createAccount}
             </button>
           ))}

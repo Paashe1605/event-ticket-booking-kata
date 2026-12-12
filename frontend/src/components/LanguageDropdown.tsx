@@ -55,7 +55,7 @@ export function LanguageDropdown() {
       </button>
 
       {open && (
-        <div className="absolute right-0 z-40 mt-1.5 w-60 rounded-xl border border-zinc-200 bg-white p-2 shadow-lg dark:border-zinc-800 dark:bg-zinc-950">
+        <div className="absolute right-0 z-40 mt-1.5 w-60 max-w-[calc(100vw-1.5rem)] rounded-xl border border-zinc-200 bg-white p-2 shadow-lg dark:border-zinc-800 dark:bg-zinc-950">
           <div className="relative mb-1.5">
             <Search className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-zinc-400" />
             <input

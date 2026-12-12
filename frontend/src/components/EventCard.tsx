@@ -53,7 +53,7 @@ export function EventCard({ event, nowMs, onBook }: EventCardProps) {
   const buttonLabel = isStarted ? t.eventStarted : isSoldOut ? t.statusSoldOut : t.bookBtn
 
   return (
-    <article className="flex flex-col justify-between overflow-hidden rounded-2xl border border-zinc-200 bg-white transition-transform duration-150 hover:-translate-y-0.5 dark:border-zinc-800 dark:bg-zinc-900">
+    <article className="animate-card-enter flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-zinc-200 bg-white transition-transform duration-150 hover:-translate-y-0.5 dark:border-zinc-800 dark:bg-zinc-900">
       <div>
         <EventMediaBanner
           category={event.category}
@@ -62,7 +62,7 @@ export function EventCard({ event, nowMs, onBook }: EventCardProps) {
           logoUrl={event.logo_url}
         />
         <div className="p-5">
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <span
               translate="no"
               className="rounded-md border border-zinc-200 bg-zinc-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
@@ -73,14 +73,14 @@ export function EventCard({ event, nowMs, onBook }: EventCardProps) {
               {event.category}
             </span>
           </div>
-          <h3 className="mt-3 text-base font-bold tracking-tight text-zinc-950 dark:text-zinc-50">
+          <h3 className="mt-3 break-words text-base font-bold tracking-tight text-zinc-950 dark:text-zinc-50">
             {event.name}
           </h3>
           <div className="mt-3 space-y-1.5 text-xs text-zinc-600 dark:text-zinc-400">
-            <div className="flex items-center justify-between gap-2">
-              <p className="flex items-center gap-1.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="flex min-w-0 items-center gap-1.5">
                 <MapPin className="h-3.5 w-3.5 shrink-0" />
-                <span>{event.venue}</span>
+                <span className="break-words">{event.venue}</span>
               </p>
               <a
                 href={mapsUrl}
@@ -101,7 +101,7 @@ export function EventCard({ event, nowMs, onBook }: EventCardProps) {
       </div>
 
       <div className="border-t border-dashed border-zinc-200 px-5 py-4 dark:border-zinc-800">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <p
               translate="no"
