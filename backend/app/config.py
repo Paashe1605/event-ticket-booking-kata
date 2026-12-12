@@ -13,6 +13,8 @@ class Settings(BaseSettings):
     seed_admin_email: str = "admin@eventpass.com"
     seed_admin_password: str = "AdminPass123!"
     seed_admin_name: str = "System Admin"
+    rate_limit_requests: int = 30
+    rate_limit_window_seconds: int = 60
 
 
 @lru_cache

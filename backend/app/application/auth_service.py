@@ -31,8 +31,8 @@ class AuthService:
             raise ValidationError("Name must be between 1 and 120 characters")
         if not _is_valid_email(clean_email):
             raise ValidationError("Invalid email address")
-        if len(password) < 8:
-            raise ValidationError("Password must be at least 8 characters")
+        if len(password) < 8 or len(password) > 128:
+            raise ValidationError("Password must be between 8 and 128 characters")
         if self._user_repo.get_by_email(clean_email) is not None:
             raise ConflictError("Email is already registered")
 
@@ -47,6 +47,8 @@ class AuthService:
         return self._user_repo.add(user)
 
     def login(self, email: str, password: str) -> tuple[str, User]:
+        if len(password) > 128:
+            raise ValidationError("Password must not exceed 128 characters")
         clean_email = email.strip().lower()
         user = self._user_repo.get_by_email(clean_email)
         if user is None or not self._password_hasher.verify(

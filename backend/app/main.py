@@ -12,6 +12,11 @@ from app.adapters.api.auth_routes import router as auth_router
 from app.adapters.api.booking_routes import router as booking_router
 from app.adapters.api.event_routes import router as event_router
 from app.adapters.api.pass_routes import router as pass_router
+from app.adapters.api.security_middleware import (
+    InMemoryRateLimiter,
+    RateLimitMiddleware,
+    SecurityHeadersMiddleware,
+)
 from app.adapters.db import models
 from app.adapters.db.database import ensure_sqlite_columns, get_engine
 from app.config import get_settings
@@ -48,13 +53,19 @@ def create_app(engine: Engine | None = None) -> FastAPI:
         ensure_sqlite_columns(target_engine)
         yield
 
+    settings = get_settings()
+    limiter = InMemoryRateLimiter(
+        settings.rate_limit_requests, settings.rate_limit_window_seconds
+    )
     app = FastAPI(title="Event Ticket Booking API", lifespan=lifespan)
+    app.add_middleware(RateLimitMiddleware, limiter=limiter)
+    app.add_middleware(SecurityHeadersMiddleware)
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=get_settings().cors_origins,
+        allow_origins=settings.cors_origins,
         allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
+        allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+        allow_headers=["Authorization", "Content-Type"],
     )
     _register_exception_handlers(app)
     app.include_router(auth_router)

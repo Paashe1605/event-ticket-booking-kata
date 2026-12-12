@@ -29,7 +29,12 @@ class JwtTokenService:
 
     def create_access_token(self, user_id: str, role: UserRole) -> str:
         expires_at = datetime.now(UTC) + timedelta(minutes=self._expire_minutes)
-        payload = {"sub": user_id, "role": role.value, "exp": expires_at}
+        payload = {
+            "sub": user_id,
+            "role": role.value,
+            "typ": "access",
+            "exp": expires_at,
+        }
         return jwt.encode(payload, self._secret_key, algorithm=self._algorithm)
 
     def decode_access_token(self, token: str) -> dict[str, str]:
@@ -41,7 +46,11 @@ class JwtTokenService:
             raise AuthenticationError("Invalid or expired token") from exc
         sub = payload.get("sub")
         role = payload.get("role")
-        if not isinstance(sub, str) or not isinstance(role, str):
+        if (
+            payload.get("typ") != "access"
+            or not isinstance(sub, str)
+            or not isinstance(role, str)
+        ):
             raise AuthenticationError("Invalid or expired token")
         return {"sub": sub, "role": role}
 
